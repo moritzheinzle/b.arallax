@@ -1,0 +1,22 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# AI / Local tooling
+.claude/
+.worktrees/
+
+# Build & Logs
+dist/
+build/
+*.log
