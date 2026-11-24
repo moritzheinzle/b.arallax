@@ -1,4 +1,4 @@
-# Git Workflow & Release Guidelines
+# Git Workflow, Issues, Milestones & Kanban Guidelines
 
 ## Branching Model
 
@@ -11,11 +11,45 @@
 | `chore/<slug>`, `docs/<slug>`, `refactor/<slug>` | Tooling, docs, refactors (branched from `dev`) | Short-lived, auto-deleted on merge | — |
 | `hotfix/<slug>` | Urgent production fix (branched from `main`) | Merged to `main` AND back-merged to `dev` | — |
 
+## Issues, Labels & Milestones
+
+### 1. Issue Templates
+Use the structured templates in `.github/ISSUE_TEMPLATE/`:
+- **Feature Request** (`feat: ...`, label `enhancement`)
+- **Bug Report** (`fix: ...`, label `bug`)
+- **Task / Chore** (`chore: ...`, label `chore`)
+
+### 2. Labels
+Every issue should have **one type label** and (optionally) a **priority** or **status** label:
+- **Type:** `enhancement`, `bug`, `documentation`, `chore`, `refactor`, `perf`, `test`, `hotfix`
+- **Priority:** `priority: high`, `priority: medium`, `priority: low`
+- **State:** `blocked`, `help wanted`, `good first issue`, `question`, `duplicate`, `wontfix`
+
+### 3. Milestones (Release Planning)
+Milestones map 1:1 to Semantic Versioning releases (`v0.1.0`, `v0.2.0`, ...):
+- Assign every planned issue to a target milestone (`--milestone "v0.1.0"`).
+- A release is ready when all issues in its milestone are closed on `dev`.
+- Close the milestone when the `dev` → `main` Release PR is merged and tagged `vX.Y.Z`.
+
+## Kanban Board (GitHub Projects)
+
+Use a **GitHub Projects (v2)** board linked to `moritzheinzle/b.arallax` with 5 columns:
+
+| Column | Meaning | Trigger |
+| :--- | :--- | :--- |
+| **Backlog** | Triaged ideas / future milestones | New issue added |
+| **Todo** | Committed to the active milestone (`vX.Y.Z`) | Moved manually or during sprint planning |
+| **In Progress** | Active branch / implementation underway | Branch created or PR opened |
+| **In Review** | PR open targeting `dev` or `main`, awaiting CI/merge | PR opened / ready for review |
+| **Done** | Merged into `dev` (or `main` for releases) | PR merged / Issue closed (`Closes #n`) |
+
+Enable GitHub Projects **built-in workflows** (`Item added to project` → `Backlog`, `Pull request linked` / `Item closed` → `Done`) so cards move automatically without manual upkeep.
+
 ## Day-to-Day Feature / Fix Flow
 
 1. **Open an issue first** (unless one already exists):
    ```bash
-   gh issue create --title "feat: short description" --body "..."
+   gh issue create --title "feat: short description" --label "enhancement" --milestone "v0.1.0"
    ```
 2. **Start from an up-to-date `dev`:**
    ```bash
@@ -42,7 +76,7 @@
 
 Versions follow **Semantic Versioning** (`vMAJOR.MINOR.PATCH`, e.g. in `pyproject.toml` once configured).
 
-1. **Bump the project version on `dev`** (e.g. in `pyproject.toml`):
+1. **Verify milestone completion** on `dev` and bump the project version (e.g. in `pyproject.toml`):
    - `PATCH` (`0.1.0` → `0.1.1`): bug fixes only
    - `MINOR` (`0.1.0` → `0.2.0`): backwards-compatible features
    - `MAJOR` (`0.2.0` → `1.0.0`): breaking changes
@@ -52,7 +86,7 @@ Versions follow **Semantic Versioning** (`vMAJOR.MINOR.PATCH`, e.g. in `pyprojec
    ```
 3. **Wait for `CI check` and `Release check`** (verifies source branch is `dev` or `hotfix/*`).
 4. **Merge using a Merge Commit** (preserves `dev` ↔ `main` history).
-5. **Tag `main` to publish the release:**
+5. **Tag `main` to publish the release** and close the milestone:
    ```bash
    git checkout main && git pull --ff-only origin main
    git tag -a vX.Y.Z -m "Release vX.Y.Z"
