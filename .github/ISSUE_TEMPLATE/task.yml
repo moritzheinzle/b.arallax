@@ -1,0 +1,17 @@
+name: Task / Chore
+description: Track maintenance, docs, refactoring, or tooling work
+title: "chore: "
+labels: ["chore"]
+body:
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: What needs to be done and why?
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Definition of Done
+      description: Checklist or verification criteria.
