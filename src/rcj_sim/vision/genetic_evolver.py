@@ -177,7 +177,7 @@ PARAM_SPECS: dict[str, dict[str, tuple[Any, ...]]] = {
         "max_area": ("int", 4000, 65000),
         "min_aspect": ("float", 0.35, 0.85),
         "min_inner_contrast": ("float", 4.0, 30.0),
-        "min_circ": ("float", 0.25, 0.80),
+        "min_circularity": ("float", 0.25, 0.80),
     },
     "roi_crop": {"pad": ("int", 0, 12), "square_pad": ("bool",)},
     "smiley_32x32": {"mode": ("choice", [0, 1, 2]), "pad": ("int", 0, 10), "invert": ("bool",)},
