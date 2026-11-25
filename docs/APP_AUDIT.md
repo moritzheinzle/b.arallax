@@ -7,6 +7,18 @@
 
 > **Status update (2026-11-23, docs X2 / #90).** Re-checked against `ui-rework` (3209e33) and the final web-only layout. File paths in the original text below are historical: modules moved into `core/`, `render/`, `vision/`, `dataset/`, `hardware/`, and the ImGui files (`main.py` loop, `ui/`, `ui_overlay.py`, `vision_ui.py`, `file_browser.py`, `dataset_explorer` UI parts) are gone with X1/#89. Entries are marked **fixed** (code read, behaviour no longer present), **removed with ImGui** (only affected ImGui code), **open** (still true), or **unverified** (could not be confirmed quickly; treat as open). "Read" means verified by reading the code, not by a regression test.
 
+> **Status update (2026-11-25, `b.arallax` clean import audit).** Re-verified open items and baseline test health (`228 passed, 2 skipped` on non-GL Python suite; zero `as any` / `@ts-ignore` in `web/src/`):
+> - **Confirmed fixed since 2026-11-23:**
+>   - **#13 (C++ detached threads on shutdown):** `cm5/rcj_vision_stream.cpp` now tracks `ClientThread` entries and `join()`s all client threads on exit.
+>   - **2.2 (`_STUDIO_CACHE`, `_undistort_cache` unbounded):** `src/rcj_sim/dataset/studio_scene.py` (`MAX_STUDIO_CACHE = 4`) and `src/rcj_sim/vision/nodes/undistort.py` (cap 8) now use bounded `OrderedDict` LRU caches.
+>   - **3 (Preset 8 `min_circ`):** `src/rcj_sim/vision/presets.py` and `assets/vision_pipelines/smiley_cognitive_full.json` now use `min_circularity`, and `src/rcj_sim/vision/graph_edit.py` drops stale `min_circ` via `SHADOWED_PARAMS` (though `contour_filter` in `contours.py` and `genetic_evolver.py` still use `min_circ`).
+>   - **`--token` auth:** `src/rcj_sim/server/auth.py` implements token + session-cookie authentication.
+> - **Still open / newly noted:**
+>   - **Pi `/system` endpoint unauthenticated:** `scripts/pi_libcamera_calib.py` (`POST /system` for `reboot`, `shutdown`, `restart_stream`) still has no token check when bound to `0.0.0.0`.
+>   - **`contour_filter` vs `ellipse_filter` param naming:** `contours.py` (`contour_filter` uses `min_circ`) and `genetic_evolver.py` still diverge from `min_circularity`.
+>   - **Large monolithic modules:** `genetic_evolver.py` (1,880 LOC), `robot_controller.py` (1,262 LOC), `pbr_renderer.py` (1,086 LOC), `maze_evaluator.py` (998 LOC), `maze_generator.py` (944 LOC).
+>   - **GL/E2E CI gap:** Fast CI runs non-GL Python + Web checks; ModernGL, Playwright E2E, and GPU perf benchmarks remain local-only.
+
 | # | Entry | Status | Evidence |
 |---|---|---|---|
 | 1 | Maze export `NameError` (`cfg`) | fixed | `maze_data_to_rcjmaze_2027` now takes `maze.settings`; the `cfg` use sits in the generator where `cfg` exists (`core/maze_generator.py`) |
