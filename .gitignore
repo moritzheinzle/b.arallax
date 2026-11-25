@@ -20,3 +20,31 @@ Thumbs.db
 dist/
 build/
 *.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Simulator caches & UI state
+.cache/
+datasets/
+
+# CM5 build artifacts
+cm5/pipeline.hpp
+cm5/rcj_vision_stream
+
+# Web server state
+.rcj/
+runs/
+!web/src/features/runs/
+web/node_modules
+web/dist
+web/test-results
+
+# Local perf output (perf/baseline.json is committed)
+perf/last.json

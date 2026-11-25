@@ -1,0 +1,249 @@
+.arena {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--space-2);
+  align-self: stretch;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  gap: var(--space-2);
+  min-height: 0;
+  min-width: 0;
+}
+
+.left {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 0;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding-bottom: var(--space-2);
+}
+
+.evalSplit {
+  flex: 1;
+  min-height: 0;
+}
+
+.camSplit {
+  flex: 1;
+  min-height: 0;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.speed {
+  min-width: 64px;
+}
+
+.stage {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.views {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.split {
+  flex: 1;
+}
+
+.viewport {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  outline: none;
+}
+
+.viewport:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.mapFrame {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+}
+
+.main {
+  flex: 1;
+}
+
+.hint {
+  position: absolute;
+  left: var(--space-2);
+  bottom: var(--space-2);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: 4px var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: blur(6px);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  pointer-events: none;
+}
+
+.hint b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* camera strip */
+.strip {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 100%;
+  min-height: 0;
+  padding-top: var(--space-2);
+}
+
+.cam {
+  flex: none;
+  height: 100%;
+  max-height: 100%;
+  max-width: calc(50% - var(--space-1));
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.camLabel {
+  position: absolute;
+  left: var(--space-2);
+  top: var(--space-2);
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  pointer-events: none;
+}
+
+.detToggle {
+  position: absolute;
+  right: var(--space-2);
+  top: var(--space-2);
+  background: var(--bg);
+}
+
+.pipeToggle {
+  position: absolute;
+  right: calc(var(--space-2) + 32px);
+  top: var(--space-2);
+  background: var(--bg);
+}
+
+.camResult {
+  position: absolute;
+  left: var(--space-2);
+  bottom: var(--space-2);
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  pointer-events: none;
+}
+
+.detHalo {
+  fill: none;
+  stroke: var(--bg);
+  stroke-width: 4;
+  opacity: 0.7;
+}
+
+.detBox {
+  stroke-width: 2;
+  fill-opacity: 0.1;
+}
+
+.detCorner {
+  fill: none;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.detPill {
+  fill: var(--bg);
+  fill-opacity: 0.88;
+  stroke-width: 1.5;
+}
+
+.detText {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* replay transport: a slim bar under the views, never over the divider or hints */
+.replay {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  height: 32px;
+  padding: 0 var(--space-3) 0 var(--space-1);
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.scrub {
+  flex: 1;
+  min-width: 0;
+  height: 4px;
+  accent-color: var(--text);
+  cursor: pointer;
+}
+
+.replayIdx {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
