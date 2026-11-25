@@ -52,7 +52,7 @@ Optionen (Stand X1/#89; `uv run rcj-sim --help` zeigt die aktuelle Liste, `--no-
 | `--runs-dir PFAD` | Experiment-Läufe, Standard `runs/` |
 | `--live-api` | zusätzlich die Live-HTTP-API auf `127.0.0.1:8765` bereitstellen (standardmäßig aus) |
 | `--live-api-port N` | Port der Live-API (`0` = frei) |
-| `--token TOKEN` | **derzeit ohne Wirkung** (siehe Abschnitt 3) |
+| `--token TOKEN` | API-/WebSocket-Token für Bearer-/Session-Cookie-Authentifizierung (oder `RCJ_TOKEN`) |
 | `--dev` | Entwickler-Endpunkte (Demo-Jobs) aktivieren |
 | `--no-browser` | den Browser nicht automatisch öffnen |
 
@@ -70,7 +70,7 @@ ssh -L 8000:127.0.0.1:8000 user@simulator-host
 # danach im Laptop-Browser: http://127.0.0.1:8000
 ```
 
-`--host 0.0.0.0` (oder eine andere Nicht-Loopback-Adresse) macht den Server für das gesamte Netzwerk erreichbar. **Es gibt dort keine Authentifizierung**: Wer den Port erreicht, kann den Roboter-Bereich, Dateizugriffe der API und Jobs bedienen. `--token` wird zwar akzeptiert, ist aber ein TODO und hat aktuell keine Wirkung; verlasse dich nicht darauf. Auch HTTPS gibt es nicht. Nutze `--host` mit Nicht-Loopback-Adresse nur in einem vertrauenswürdigen Netz oder besser gar nicht und nimm den SSH-Forward.
+`--host 0.0.0.0` (oder eine andere Nicht-Loopback-Adresse) macht den Server für das gesamte Netzwerk erreichbar. **Standardmäßig gibt es keine Authentifizierung**: Setze `--token TOKEN` (oder `RCJ_TOKEN`), um eine HMAC-Session-Cookie- und Bearer-Token-Authentifizierung mit Rate-Limiting (`src/rcj_sim/server/auth.py`) zu aktivieren. HTTPS ist nicht eingebaut – für nicht vertrauenswürdige Netze bleibt ein SSH-Portforward oder ein TLS-Reverse-Proxy empfohlen.
 
 Die Live-HTTP-API (`--live-api`) lauscht immer nur auf `127.0.0.1`.
 
@@ -110,7 +110,7 @@ Weitere Hintergründe: [RCJMAZE_2027_SPEC.md](RCJMAZE_2027_SPEC.md) (Labyrinth-F
 - Der Server startet **ohne konfigurierten Roboter** (leerer Host). Es verbindet sich nichts, bevor du im Bereich Robot selbst einen Host einträgst und aktiv verbindest.
 - Aktionen, die den Roboter verändern (Deploy, Streamer, Kalibrierung), werden nur auf deinen Klick hin ausgeführt. Strom-Aktionen (Neustart, Herunterfahren) brauchen eine ausdrückliche Bestätigung: der Server gibt erst ein einmaliges, kurz gültiges Token zurück, erst die zweite Anfrage führt die Aktion aus.
 - Diese Dokumentation und ihre Tests wurden **nicht gegen echte Hardware** geprüft. Die automatischen Tests nutzen einen Fake-CM5 und aufzeichnende Fake-`ssh`/`scp` nur auf `127.0.0.1`. Teste Deploy und Strom-Aktionen zuerst mit Vorsicht an einem Gerät, dessen Verlust nicht kritisch ist.
-- Der Kalibrierungsdienst `scripts/pi_libcamera_calib.py` auf dem Pi hat standardmäßig `--bind 0.0.0.0` und keine eigene Authentifizierung (siehe `docs/APP_AUDIT.md`). Betreibe ihn nur in einem vertrauenswürdigen Netz.
+- Der Kalibrierungsdienst `scripts/pi_libcamera_calib.py` auf dem Pi hat standardmäßig `--bind 0.0.0.0`; über `--token` (oder `PI_CALIB_TOKEN`) lässt sich `POST /system` per Bearer-/`X-Auth-Token`-Header schützen. Betreibe ihn ohne Token nur in einem vertrauenswürdigen Netz.
 
 ---
 

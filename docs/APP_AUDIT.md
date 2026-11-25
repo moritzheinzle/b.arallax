@@ -6,6 +6,19 @@
 
 
 > **Status update (2026-11-23, docs X2 / #90).** Re-checked against `ui-rework` (3209e33) and the final web-only layout. File paths in the original text below are historical: modules moved into `core/`, `render/`, `vision/`, `dataset/`, `hardware/`, and the ImGui files (`main.py` loop, `ui/`, `ui_overlay.py`, `vision_ui.py`, `file_browser.py`, `dataset_explorer` UI parts) are gone with X1/#89. Entries are marked **fixed** (code read, behaviour no longer present), **removed with ImGui** (only affected ImGui code), **open** (still true), or **unverified** (could not be confirmed quickly; treat as open). "Read" means verified by reading the code, not by a regression test.
+>
+> **Status update (2026-11-25, `b.arallax` audit pass).** Re-verified open items and applied hardening fixes:
+> - **Confirmed fixed:**
+>   - **#13 (C++ detached threads on shutdown):** `cm5/rcj_vision_stream.cpp` tracks `ClientThread` entries and `join()`s all client threads on exit.
+>   - **2.2 (`_STUDIO_CACHE`, `_undistort_cache` unbounded):** `src/rcj_sim/dataset/studio_scene.py` (`MAX_STUDIO_CACHE = 4`) and `src/rcj_sim/vision/nodes/undistort.py` (cap 8) use bounded `OrderedDict` LRU caches.
+>   - **`--token` auth:** `src/rcj_sim/server/auth.py` implements HMAC session-cookie + Bearer token authentication with per-IP rate limiting.
+>   - **Pi `/system` auth, `Content-Length` cap, and YUV420 FPS double-count:** `scripts/pi_libcamera_calib.py` now supports `--token` / `PI_CALIB_TOKEN` (checked via `hmac.compare_digest` on `POST /system`), validates/caps `Content-Length` (400/413), and passes `count_fps=False` from `_run_yuv420_vid_loop` to `_publish_jpeg`.
+>   - **`deploy.sh` quoting & `--`:** `deploy.sh` passes `--` before `${HOST}`, quotes `REMOTE_DIR`, and safely quotes `--run` arguments.
+>   - **`symmetry_score` `fitEllipse` guard & `min_circularity`:** `src/rcj_sim/vision/nodes/contours.py`, `graph_edit.py`, and `genetic_evolver.py` wrap `fitEllipse` in `try/except` in Python and C++ and unify `symmetry_score` onto `min_circularity` (with legacy `min_circ` fallback + `SHADOWED_PARAMS`).
+>   - **Previously open/unverified items verified fixed in code:** `live_api.py` (lock released before socket I/O, `discovered_tiles` capped at 5,000), `cm5_vision_hub.py` (`PersistentHttpClient`), all 41 Vision ops have C++ emitters, `VisionGraph.add_link` validates pin types & cycles, `onnx_classifier` clears `_vote_hist` on `"NO ROI"`, and `dataset` `append=True` rebuilds `dataset.npz` consistently with `metadata.jsonl`.
+> - **Remaining architectural / CI items:**
+>   - **Large monolithic modules:** `genetic_evolver.py` (1,880 LOC), `robot_controller.py` (1,262 LOC), `pbr_renderer.py` (1,086 LOC), `maze_evaluator.py` (998 LOC), `maze_generator.py` (944 LOC).
+>   - **GL/E2E CI gap:** Fast CI runs non-GL Python + Web checks; ModernGL, Playwright E2E, and GPU perf benchmarks remain local-only.
 
 | # | Entry | Status | Evidence |
 |---|---|---|---|

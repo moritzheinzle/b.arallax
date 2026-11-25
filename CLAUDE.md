@@ -22,7 +22,7 @@ Web (`npm --prefix web run <script>`):
 - `shots`: Playwright screenshot harness (`-- --section arena[,__ds] [--themes light,dark]`; needs `build` first).
 - e2e: `cd web && npx playwright test` (or `npm --prefix web run e2e`, which builds first). One real server for the whole run, see `web/e2e/global-setup.ts`.
 
-`rcj-sim` options (as of X1/#89): `--maze`, `--calib`, `--host`, `--port`, `--gl auto|egl|glfw`, `--state-dir`, `--runs-dir`, `--live-api`, `--live-api-port`, `--token` (no-op for now), `--dev`, `--no-browser`. `--live-api` serves the Live HTTP API on 127.0.0.1:8765.
+`rcj-sim` options (as of X1/#89): `--maze`, `--calib`, `--host`, `--port`, `--gl auto|egl|glfw`, `--state-dir`, `--runs-dir`, `--live-api`, `--live-api-port`, `--token` (enables session-cookie + Bearer auth; also `RCJ_TOKEN`), `--dev`, `--no-browser`. `--live-api` serves the Live HTTP API on 127.0.0.1:8765.
 
 ## Architecture
 
