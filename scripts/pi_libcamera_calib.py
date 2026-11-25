@@ -10,6 +10,7 @@ fisheye/pinhole calibration.
 from __future__ import annotations
 
 import argparse
+import hmac
 import json
 import math
 import os
@@ -159,6 +160,7 @@ class _PiCalibServerState:
         self.rows: int = int(args.rows)
         self.square_mm: float = float(args.square_mm)
         self.model: str = str(args.model)
+        self.auth_token: str = str(getattr(args, "token", "") or "").strip()
         self.detect_overlay: bool = True
         self.board_root = Path(args.board_dir)
         self.out_path = Path(args.out)
@@ -206,7 +208,7 @@ class _PiCalibServerState:
                     pass
             self._vid_proc = None
 
-    def _publish_jpeg(self, jpg: bytes) -> None:
+    def _publish_jpeg(self, jpg: bytes, *, count_fps: bool = True) -> None:
         detected = False
         if _HAS_CV2 and jpg:
             arr = np.frombuffer(jpg, dtype=np.uint8)
@@ -220,12 +222,13 @@ class _PiCalibServerState:
             self.last_jpeg = jpg
             self.last_detected = bool(detected)
             self.last_error = ""
-            self._fps_count += 1
-            dt = time.monotonic() - self._fps_t0
-            if dt >= 1.0:
-                self.stream_fps = round(self._fps_count / dt, 1)
-                self._fps_count = 0
-                self._fps_t0 = time.monotonic()
+            if count_fps:
+                self._fps_count += 1
+                dt = time.monotonic() - self._fps_t0
+                if dt >= 1.0:
+                    self.stream_fps = round(self._fps_count / dt, 1)
+                    self._fps_count = 0
+                    self._fps_t0 = time.monotonic()
 
     def read_telemetry(self) -> dict[str, Any]:
         cpu_temp_c: float | None = None
@@ -415,7 +418,7 @@ class _PiCalibServerState:
                             bgr = cv2.cvtColor(yuv_mat, cv2.COLOR_YUV2BGR_I420)
                             ok, jbuf = cv2.imencode(".jpg", bgr, [int(cv2.IMWRITE_JPEG_QUALITY), 92])
                             if ok:
-                                self._publish_jpeg(jbuf.tobytes())
+                                self._publish_jpeg(jbuf.tobytes(), count_fps=False)
                 rc = proc.poll()
                 if rc is not None and rc != 0 and not self._cfg_dirty:
                     err_txt = proc.stderr.read().decode("utf-8", errors="ignore").strip() if proc.stderr else ""
@@ -568,8 +571,27 @@ def _make_calib_handler(state: _PiCalibServerState):
 
             self.send_error(404)
 
+        def _is_authorized(self) -> bool:
+            if not state.auth_token:
+                return True
+            auth = self.headers.get("Authorization", "")
+            candidate = auth[7:].strip() if auth.lower().startswith("bearer ") else self.headers.get("X-Auth-Token", "").strip()
+            if not candidate:
+                return False
+            return hmac.compare_digest(candidate.encode("utf-8"), state.auth_token.encode("utf-8"))
+
         def do_POST(self) -> None:
-            length = int(self.headers.get("Content-Length", "0") or "0")
+            try:
+                length = int(self.headers.get("Content-Length", "0") or "0")
+            except ValueError:
+                self._send_json({"ok": False, "error": "Invalid Content-Length"}, code=400)
+                return
+            if length < 0:
+                self._send_json({"ok": False, "error": "Invalid Content-Length"}, code=400)
+                return
+            if length > 1024 * 1024:
+                self._send_json({"ok": False, "error": "Payload too large"}, code=413)
+                return
             raw = self.rfile.read(length) if length > 0 else b"{}"
             try:
                 data = json.loads(raw.decode("utf-8")) if raw else {}
@@ -610,6 +632,9 @@ def _make_calib_handler(state: _PiCalibServerState):
                 return
 
             if self.path.startswith("/system"):
+                if not self._is_authorized():
+                    self._send_json({"ok": False, "error": "Unauthorized"}, code=401)
+                    return
                 action = str(data.get("action", "")).strip().lower()
                 if action == "restart_stream":
                     with state.lock:
@@ -688,6 +713,11 @@ def _make_calib_handler(state: _PiCalibServerState):
 
 def run_calib_server(args: argparse.Namespace) -> None:
     state = _PiCalibServerState(args)
+    if args.bind not in ("127.0.0.1", "::1", "localhost") and not state.auth_token:
+        print(
+            "[pi_libcamera_calib] WARNING: POST /system is unauthenticated on non-loopback bind "
+            f"({args.bind}); pass --token or set PI_CALIB_TOKEN."
+        )
     worker = threading.Thread(target=state.capture_loop, daemon=True)
     worker.start()
     server = ThreadingHTTPServer((args.bind, int(args.port)), _make_calib_handler(state))
@@ -774,6 +804,11 @@ def main() -> None:
     ap.add_argument("--port", type=int, default=8766, help="Server HTTP port")
     ap.add_argument("--fps", type=int, default=15, help="Target stream framerate (1..60)")
     ap.add_argument("--format", choices=("yuv420", "mjpeg"), default="yuv420", help="Stream codec")
+    ap.add_argument(
+        "--token",
+        default=os.environ.get("PI_CALIB_TOKEN", ""),
+        help="Optional auth token required for POST /system (env: PI_CALIB_TOKEN)",
+    )
     args = ap.parse_args()
     if args.serve:
         run_calib_server(args)
