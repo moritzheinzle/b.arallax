@@ -18,9 +18,9 @@ permissions:
 
 jobs:
   release:
-    name: Publish GitHub Release
+    name: Build wheel & publish GitHub Release
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,9 +40,32 @@ jobs:
           fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+          enable-cache: true
+
+      - name: Verify synchronized server & frontend version
+        run: uv run --no-project --python 3.13 python scripts/bump_version.py --check
+
+      - name: Build web frontend
+        run: |
+          npm --prefix web ci --no-audit --no-fund
+          npm --prefix web run build
+
+      - name: Build Python wheel & sdist
+        run: uv build
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.ver.outputs.tag }}
           name: ${{ steps.ver.outputs.tag }}
+          files: dist/*
           generate_release_notes: true
