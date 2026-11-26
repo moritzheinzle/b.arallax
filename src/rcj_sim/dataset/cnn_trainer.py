@@ -13,6 +13,7 @@ from pathlib import Path
 import shutil
 import tempfile
 import time
+import warnings
 from typing import Any, Callable
 
 import cv2
@@ -357,17 +358,24 @@ def export_tiny_cnn_onnx(
     stage = Path(tempfile.mkdtemp(prefix=f".export-{out_onnx.stem}-", dir=out_onnx.parent))
     try:
         staged_onnx = stage / out_onnx.name
-        torch.onnx.export(
-            model_cpu,
-            dummy,
-            str(staged_onnx),
-            input_names=["input"],
-            output_names=["logits"],
-            dynamic_axes={"input": {0: "batch"}, "logits": {0: "batch"}},
-            opset_version=13,
-            do_constant_folding=True,
-            dynamo=False,
-        )
+        # Deliberately the legacy TorchScript exporter: the dynamo exporter (opset >= 18) emits a Gemm that
+        # cv2.dnn cannot load ("GemmLayerImpl::getMemoryShapes"), for every arch and input size (checked with
+        # torch 2.15 / OpenCV 5.1). The models run in cv2.dnn here and on the CM5, so the deprecation is muted
+        # for this call only. Revisit before torch drops the legacy path (docs/APP_AUDIT.md).
+        with warnings.catch_warnings():
+            warnings.filterwarnings("ignore", category=DeprecationWarning, module=r"torch\.onnx")
+            warnings.filterwarnings("ignore", message=r".*legacy TorchScript-based ONNX export.*", category=DeprecationWarning)
+            torch.onnx.export(
+                model_cpu,
+                dummy,
+                str(staged_onnx),
+                input_names=["input"],
+                output_names=["logits"],
+                dynamic_axes={"input": {0: "batch"}, "logits": {0: "batch"}},
+                opset_version=13,
+                do_constant_folding=True,
+                dynamo=False,
+            )
         staged_labels = staged_onnx.with_suffix(".labels.json")
         staged_labels.write_text(
             json.dumps(
