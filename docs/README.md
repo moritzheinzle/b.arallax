@@ -40,7 +40,7 @@ FastAPI + uvicorn (src/rcj_sim/server/)
 |---|---|
 | [WEB_ARCHITECTURE.md](WEB_ARCHITECTURE.md) | Process model, WebSocket binary/topic protocol, REST areas, frontend structure, render-on-demand |
 | [EVOLUTION_BACKEND.md](EVOLUTION_BACKEND.md) | Pluggable ask/tell ROI-pipeline evolution architecture (CGP+NSGA-II & baselines) |
-| [APP_AUDIT.md](APP_AUDIT.md) | Full-repo bug/reliability/security audit with current status (`fixed`, `open`, `unverified`) |
+| [APP_AUDIT.md](APP_AUDIT.md) | Current audit status: open items and verified fixes (full 2026-11 audit in `archive/`) |
 | [WEB_PARITY.md](WEB_PARITY.md) | Feature parity audit between the legacy ImGui app and the 7-section web app |
 | [../RCJMAZE_2027_SPEC.md](../RCJMAZE_2027_SPEC.md) | RCJMaze 2027.1 JSON format specification |
 
@@ -51,6 +51,7 @@ Historical design and migration documents from the pre-web era and epic `#10` (`
 - [archive/WEB_UI_DECISIONS.md](archive/WEB_UI_DECISIONS.md) — approved UI/UX design decisions for the 7-section rework
 - [archive/AGENT_CHUNK_PROTOCOL.md](archive/AGENT_CHUNK_PROTOCOL.md) — agent workflow protocol used during epic `#10`
 - [archive/VICTIM_DETECTION_PLAN.md](archive/VICTIM_DETECTION_PLAN.md) — early victim detection & synthetic data design notes
+- [archive/APP_AUDIT_2026-11.md](archive/APP_AUDIT_2026-11.md) — full 2026-11 audit of the pre-web app (findings, roadmap); current status in `APP_AUDIT.md`
 
 ---
 
@@ -89,16 +90,12 @@ npm --prefix web run build
 
 ## Open TODOs & Roadmap Overview
 
-### Open GitHub Issues
-- **`#94` (`perf`)**: 120 Hz sim & render, 60+ fps smooth delivery at full sharpness (2880×1920).
-- **`#97` (`workflow`)**: Live 3D preview beside the Maze 2D editor.
-- **`#99` (`workflow`)**: Use trained CNN directly in Vision pipeline + deploy from Vision/Train.
-- **`#100` (`workflow`)**: End-to-end browser workflow test (with fake robot) + docs sync.
+### Open work
+Tracked in [GitHub issues](https://github.com/moritzheinzle/b.arallax/issues). Open audit items are listed in
+[APP_AUDIT.md](APP_AUDIT.md).
 
-### Open Codebase / Audit TODOs
-- **Server auth (`src/rcj_sim/server/app.py`, `cli.py`)**: `--token` is accepted and stored on `app.state.token`, but currently a no-op (keep server bound to `127.0.0.1` or tunnel via SSH).
-- **Pi calibration auth (`scripts/pi_libcamera_calib.py`)**: `POST /system` binds `0.0.0.0` without token auth (`APP_AUDIT.md` §2.3).
-- **C++ streamer (`cm5/rcj_vision_stream.cpp`)**: Client threads use `.detach()`, risking use-after-free on shutdown (`APP_AUDIT.md` #13).
-- **Unbounded caches**: `_STUDIO_CACHE` (`dataset/studio_scene.py`) and `_undistort_cache` (`vision/graph.py`) (`APP_AUDIT.md` §2.2).
-- **Preset typo**: `min_circ` key in `vision/presets.py` & `assets/vision_pipelines/smiley_cognitive_full.json` (node reads `min_circularity`) (`APP_AUDIT.md` §3).
-- **Parity gap G8 (`WEB_PARITY.md`)**: Maze checkpoint is currently only the silver surface, without a separate marker.
+Roadmap items carried over from the old `rcj-maze-sim` tracker (not yet filed here):
+- `perf`: 120 Hz sim & render, 60+ fps smooth delivery at full sharpness (2880×1920).
+- `workflow`: live 3D preview beside the Maze 2D editor.
+- `workflow`: use a trained CNN directly in a Vision pipeline, deploy from Vision/Train.
+- `workflow`: end-to-end browser workflow test (with fake robot) + docs sync.

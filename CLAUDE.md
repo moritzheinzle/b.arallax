@@ -76,4 +76,4 @@ The ImGui UI (`ui/`) and the top-level compat shims are gone. Import from the re
 - PRs use `.github/pull_request_template.md`; issues use `.github/ISSUE_TEMPLATE/`.
 
 ## Known issues
-`docs/APP_AUDIT.md` lists known bugs with their status (fixed, removed with ImGui, open). Verify against the code before acting on it.
+`docs/APP_AUDIT.md` lists known bugs with their status (open, fixed). Verify against the code before acting on it.
