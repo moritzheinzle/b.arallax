@@ -51,6 +51,8 @@ describe('metric series', () => {
   it('reads the final row', () => {
     expect(finalFromMetrics([ep(1)])).toBeNull()
     expect(finalFromMetrics([{ event: 'final', accuracy: 0.9, macro_f1: 0.8, ms_per_roi: 0.3, params: 1000, onnx_kb: 12 }])).toEqual({ accuracy: 0.9, macroF1: 0.8, msPerRoi: 0.3, params: 1000, onnxKb: 12 })
+    // missing metrics stay null (rendered as a dash), not 0
+    expect(finalFromMetrics([{ event: 'final', best_val_acc: 0.93 }])).toEqual({ accuracy: null, macroF1: null, msPerRoi: null, params: null, onnxKb: null })
   })
 })
 

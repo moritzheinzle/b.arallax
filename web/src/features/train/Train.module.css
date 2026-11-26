@@ -105,7 +105,7 @@
 .train {
   display: grid;
   flex: 1;
-  grid-template-columns: 340px minmax(0, 1fr);
+  grid-template-columns: var(--inspector-w) minmax(0, 1fr);
   gap: var(--space-4);
   align-items: start;
   min-height: 0;
@@ -340,7 +340,7 @@ button.cmCell:hover {
 .tester {
   display: grid;
   flex: 1;
-  grid-template-columns: 340px minmax(0, 1fr);
+  grid-template-columns: var(--inspector-w) minmax(0, 1fr);
   gap: var(--space-4);
   align-items: start;
   min-height: 0;

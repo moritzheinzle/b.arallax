@@ -1,6 +1,6 @@
 # Documentation & Repository Overview
 
-`rcj-maze-sim` (**parallax**) is a Linux 3D simulator, vision/ML studio, and Raspberry Pi CM5 deployment platform for **RoboCupJunior Rescue Maze 2027**.
+**b.arallax** (Python package `rcj-maze-sim`, CLI `rcj-sim`) is a Linux 3D simulator, vision/ML studio, and Raspberry Pi CM5 deployment platform for **RoboCupJunior Rescue Maze 2027**.
 
 For German user setup and usage instructions, see [README.md](../README.md). For agent/developer conventions and commands, see [CLAUDE.md](../CLAUDE.md).
 

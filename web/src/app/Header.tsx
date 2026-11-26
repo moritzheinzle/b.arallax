@@ -7,6 +7,7 @@ import { formatCombo } from '../lib/hotkeys'
 import { sectionForPath } from './routes'
 import { slotRef } from './slots'
 import { useUi } from './uiStore'
+import { APP_NAME } from '../lib/brand'
 import s from './Header.module.css'
 
 export function Header() {
@@ -17,7 +18,7 @@ export function Header() {
   const logout = useAuth((a) => a.logout)
   return (
     <header className={s.header}>
-      <h1 className={s.title}>{section?.title ?? 'RCJ Maze Sim'}</h1>
+      <h1 className={s.title}>{section?.title ?? APP_NAME}</h1>
       <PipelineChips />
       <div className={s.actions} ref={slotRef('actions')} />
       <NextStepLink />

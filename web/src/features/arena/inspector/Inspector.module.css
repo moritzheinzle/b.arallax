@@ -2,7 +2,7 @@
   display: flex;
   flex: none;
   flex-direction: column;
-  width: 320px;
+  width: var(--inspector-w);
   min-height: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);

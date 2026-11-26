@@ -12,6 +12,31 @@
   color: var(--text-muted);
 }
 
+.compact {
+  display: flex;
+  align-items: center;
+  width: auto;
+  padding-right: var(--space-1);
+  border-radius: var(--radius-full);
+}
+
+.compactToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-md);
+  height: var(--control-md);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.compactToggle:hover {
+  color: var(--text);
+}
+
 .on {
   border-color: var(--text);
   color: var(--text);

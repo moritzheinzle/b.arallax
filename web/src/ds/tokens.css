@@ -1,6 +1,10 @@
 /* Design tokens. The only CSS file (besides data-colors.ts) allowed to contain colour literals. */
 
 :root {
+  /* Side inspectors and setting forms (Arena, Maze, Data studio, Train): wide enough for a 120px label,
+     a ~190px value column and the reset slot. */
+  --inspector-w: 384px;
+
   /* spacing: 4px grid */
   --space-0: 2px;
   --space-1: 4px;

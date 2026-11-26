@@ -27,6 +27,25 @@ export function DriveDock() {
   const on = useDrive((d) => d.on)
   const expanded = useDrive((d) => d.expanded)
   if (path.startsWith('/arena')) return null
+  // Off and collapsed: a small icon button, so the dock does not cover inspector controls in other sections.
+  if (!on && !expanded) {
+    return (
+      <aside className={cx(s.dock, s.compact)} data-testid="drive-dock" data-drive="off" aria-label="Drive dock">
+        <button
+          type="button"
+          className={s.compactToggle}
+          onClick={() => useDrive.getState().toggle()}
+          aria-pressed={false}
+          aria-label="Drive OFF, press ` to drive"
+          data-testid="drive-toggle"
+          title="Drive OFF · ` to drive the robot from any section"
+        >
+          <Gamepad2 size={16} />
+        </button>
+        <IconButton size="sm" label="Expand drive dock" icon={<ChevronUp />} onClick={() => useDrive.getState().setExpanded(true)} data-testid="drive-collapse" />
+      </aside>
+    )
+  }
   return (
     <aside className={cx(s.dock, on && s.on)} data-testid="drive-dock" data-drive={on ? 'on' : 'off'} aria-label="Drive dock">
       <div className={s.bar}>

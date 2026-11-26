@@ -91,6 +91,11 @@ function RunPicker({ runs, current }: { runs: RunRecord[]; current: string | nul
   )
 }
 
+/** `v * scale` with `digits` decimals, or an en dash when the metric is missing. */
+function fmt(v: number | null, scale: number, digits: number): string {
+  return v == null ? '–' : (v * scale).toFixed(digits)
+}
+
 function Results({ runId, done, fin }: { runId: string; done: boolean; fin: FinalStats | null }) {
   const confusion = useArtifact(runId, 'confusion.json', done, asConfusion)
   const perClass = useArtifact(runId, 'per_class.json', done, asPerClass)
@@ -122,9 +127,9 @@ function Results({ runId, done, fin }: { runId: string; done: boolean; fin: Fina
     <div className={s.results} data-testid="train-results">
       {fin && (
         <div className={s.stats}>
-          <Stat label="Accuracy" value={(fin.accuracy * 100).toFixed(1)} unit="%" />
-          <Stat label="Macro F1" value={(fin.macroF1 * 100).toFixed(1)} unit="%" />
-          <Stat label="Latency" value={fin.msPerRoi.toFixed(2)} unit="ms/ROI" />
+          <Stat label="Accuracy" value={fmt(fin.accuracy, 100, 1)} unit={fin.accuracy == null ? undefined : '%'} />
+          <Stat label="Macro F1" value={fmt(fin.macroF1, 100, 1)} unit={fin.macroF1 == null ? undefined : '%'} />
+          <Stat label="Latency" value={fmt(fin.msPerRoi, 1, 2)} unit={fin.msPerRoi == null ? undefined : 'ms/ROI'} />
           {fin.params != null && <Stat label="Parameters" value={fin.params.toLocaleString('en')} />}
           {fin.onnxKb != null && <Stat label="ONNX" value={fin.onnxKb.toFixed(0)} unit="kB" />}
         </div>

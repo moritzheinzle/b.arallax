@@ -32,9 +32,11 @@ export function Select({
   className,
   ...rest
 }: SelectProps) {
+  // Full label on hover: the trigger ellipsizes long labels in narrow panels.
+  const selected = options.find((o) => o.value === value)?.label
   return (
     <RS.Root value={value} onValueChange={onChange} disabled={disabled}>
-      <RS.Trigger id={id} aria-label={rest['aria-label']} className={cx(s.trigger, s[size], className)}>
+      <RS.Trigger id={id} aria-label={rest['aria-label']} title={selected} className={cx(s.trigger, s[size], className)}>
         <RS.Value placeholder={placeholder} />
         <RS.Icon className={s.chevron}>
           <ChevronDown size={14} />

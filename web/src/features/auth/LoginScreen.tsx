@@ -2,6 +2,7 @@ import { Lock } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Button } from '../../ds'
 import { useAuth } from './authStore'
+import { APP_NAME } from '../../lib/brand'
 import s from './LoginScreen.module.css'
 
 export function LoginScreen() {
@@ -24,7 +25,7 @@ export function LoginScreen() {
             <Lock size={16} />
           </span>
           <div>
-            <h1 className={s.title}>RCJ Maze Sim</h1>
+            <h1 className={s.title}>{APP_NAME}</h1>
             <p className={s.subtitle}>Enter the server access token to continue.</p>
           </div>
         </div>
