@@ -1,6 +1,7 @@
 import { test as base, expect, type Page } from '@playwright/test'
 
 export const test = base.extend<{ arena: Page }>({
+  // oxlint-disable-next-line no-empty-pattern -- Playwright reads fixture deps from a destructured first argument
   baseURL: async ({}, use) => {
     await use(process.env.RCJ_E2E_URL)
   },
