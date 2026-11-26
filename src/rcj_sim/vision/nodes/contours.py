@@ -121,7 +121,7 @@ def _cpp_ellipse_filter(node: VisionNode, ctx: CppEmitContext) -> None:
         f"        double circ = 4.0 * M_PI * area / (perim * perim); if (circ < {min_circ:.3f}) continue;",
         f"        std::vector<cv::Point> hull_{nid}; cv::convexHull(c, hull_{nid}); double ha_{nid} = cv::contourArea(hull_{nid});",
         f"        if (ha_{nid} <= 1e-3 || (area / ha_{nid}) < {min_sol:.3f}) continue;",
-        f"        cv::RotatedRect el = cv::fitEllipse(c); float mn = std::min(el.size.width, el.size.height), mx = std::max(el.size.width, el.size.height);",
+        f"        cv::RotatedRect el; try {{ el = cv::fitEllipse(c); }} catch (const cv::Exception&) {{ continue; }} float mn = std::min(el.size.width, el.size.height), mx = std::max(el.size.width, el.size.height);",
         f"        if (mx <= 1.0f || (mn / mx) < {min_asp:.3f} || (mn / mx) > {max_asp:.3f}) continue;",
         f"        double ell_a = M_PI * (el.size.width * 0.5) * (el.size.height * 0.5);",
         f"        double ell_f = ell_a > 1e-3 ? (area / ell_a) : 0.0; if (ell_f < {min_ef:.3f} || ell_f > {max_ef:.3f}) continue;",
@@ -208,7 +208,10 @@ def eval_ellipse_filter(node: VisionNode, ctx: EvalContext) -> np.ndarray | None
         solidity = area / hull_area if hull_area > 1e-3 else 0.0
         if solidity < min_sol:
             continue
-        ellipse = cv2.fitEllipse(c)
+        try:
+            ellipse = cv2.fitEllipse(c)
+        except cv2.error:
+            continue
         (cx, cy), (w, h), _angle = ellipse
         if w <= 1.0 or h <= 1.0:
             continue
@@ -366,7 +369,7 @@ def _cpp_symmetry_score(node: VisionNode, ctx: CppEmitContext) -> None:
     min_a = float(p.get("min_area", 180))
     max_a = float(p.get("max_area", 45000))
     min_asp = float(p.get("min_aspect", 0.55))
-    min_circ = float(p.get("min_circ", 0.45))
+    min_circ = float(p.get("min_circ", p.get("min_circularity", 0.45)))
     min_c = float(p.get("min_inner_contrast", 14.0))
     ctx.lines.extend([
         f"    cv::Mat {outs[0]} = ensure_bgr({bv}).clone();",
@@ -377,7 +380,7 @@ def _cpp_symmetry_score(node: VisionNode, ctx: CppEmitContext) -> None:
         f"        double area = cv::contourArea(c); if (area < {min_a:.1f} || area > {max_a:.1f}) continue;",
         f"        double perim = cv::arcLength(c, true); double circ = perim > 1e-3 ? (4.0 * M_PI * area / (perim * perim)) : 0.0;",
         f"        if (circ < {min_circ:.3f}) continue;",
-        f"        cv::RotatedRect el = cv::fitEllipse(c); float mn = std::min(el.size.width, el.size.height), mx = std::max(el.size.width, el.size.height);",
+        f"        cv::RotatedRect el; try {{ el = cv::fitEllipse(c); }} catch (const cv::Exception&) {{ continue; }} float mn = std::min(el.size.width, el.size.height), mx = std::max(el.size.width, el.size.height);",
         f"        if (mn <= 2.0f || mx <= 2.0f || (mn / mx) < {min_asp:.3f}) continue;",
         f"        cv::Rect br = cv::boundingRect(c) & cv::Rect(0, 0, gsrc_{nid}.cols, gsrc_{nid}.rows);",
         f"        if (br.width <= 0 || br.height <= 0) continue;",
@@ -395,13 +398,13 @@ def _cpp_symmetry_score(node: VisionNode, ctx: CppEmitContext) -> None:
     label="Smiley Ring / Symmetry",
     inputs=[("Contours", "contours"), ("Base", "image")],
     outputs=[("Overlay", "image"), ("Contours", "contours")],
-    default_params={"min_area": 180, "max_area": 45000, "min_aspect": 0.55, "min_inner_contrast": 14.0, "min_circ": 0.45},
+    default_params={"min_area": 180, "max_area": 45000, "min_aspect": 0.55, "min_inner_contrast": 14.0, "min_circularity": 0.45},
     params_spec={
         "min_area": int_param(20, 8000, 1),
         "max_area": int_param(500, 150000, 1),
         "min_aspect": float_param(0.1, 1.0, 0.01),
         "min_inner_contrast": float_param(2.0, 60.0, 0.1),
-        "min_circ": float_param(0.05, 1.0, 0.01),
+        "min_circularity": float_param(0.05, 1.0, 0.01),
     },
     cpp_emit_fn=_cpp_symmetry_score,
 )
@@ -417,7 +420,7 @@ def eval_symmetry_score(node: VisionNode, ctx: EvalContext) -> np.ndarray | None
     min_a = float(p.get("min_area", 180))
     max_a = float(p.get("max_area", 45000))
     min_asp = float(p.get("min_aspect", 0.55))
-    min_circ = float(p.get("min_circ", 0.45))
+    min_circ = float(p.get("min_circ", p.get("min_circularity", 0.45)))
     min_c = float(p.get("min_inner_contrast", 14.0))
     kept_s: list[np.ndarray] = []
     for c in contours:
@@ -430,7 +433,10 @@ def eval_symmetry_score(node: VisionNode, ctx: EvalContext) -> np.ndarray | None
         circ = 4.0 * math.pi * area / (perim * perim) if perim > 1e-3 else 0.0
         if circ < min_circ:
             continue
-        ellipse = cv2.fitEllipse(c)
+        try:
+            ellipse = cv2.fitEllipse(c)
+        except cv2.error:
+            continue
         (cx, cy), (w, h), _ = ellipse
         if w <= 2.0 or h <= 2.0:
             continue

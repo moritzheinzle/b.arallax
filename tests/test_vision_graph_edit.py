@@ -263,3 +263,41 @@ def test_dataset_source_never_blocks_the_caller() -> None:
         assert src.grab(params, None).bgr.shape == (32, 32, 3)
     finally:
         src.close()
+
+
+def test_symmetry_score_fit_ellipse_guard_and_min_circularity() -> None:
+    from rcj_sim.vision.graph import VisionGraph
+    from rcj_sim.vision.registry import NODE_REGISTRY, EvalContext
+
+    spec = NODE_REGISTRY["symmetry_score"]
+    assert "min_circularity" in spec.params_spec
+    assert "min_circ" not in spec.params_spec
+
+    g = VisionGraph()
+    src = g.add_node("source", (0, 0))
+    sym = g.add_node("symmetry_score", (200, 0))
+    sym.params["min_area"] = 0
+    sym.params["min_circularity"] = 0.0
+    sym.params["min_inner_contrast"] = 0.0
+
+    # 5-point collinear contour must not crash Python eval and C++ emitter must guard fitEllipse
+    collinear = np.array([[[10, 10]], [[20, 10]], [[30, 10]], [[40, 10]], [[50, 10]]], dtype=np.int32)
+    bgr = np.zeros((80, 80, 3), dtype=np.uint8)
+    ctx = EvalContext(
+        graph=g,
+        src_bgr=bgr,
+        pin_values={src.outputs[0].id: bgr, 9999: [collinear]},
+        in_map={sym.inputs[0].id: 9999, sym.inputs[1].id: src.outputs[0].id},
+    )
+    assert spec.eval_fn(sym, ctx) is not None
+
+    cpp = export_graph_to_cpp(g)
+    assert "catch (const cv::Exception&)" in cpp
+
+    # Legacy min_circ shadows min_circularity until patched
+    sym.params["min_circ"] = 0.42
+    sym.params["min_circularity"] = 0.55
+    assert effective_params(sym) == {"min_circularity": 0.42}
+    out = apply_param_patch(g, sym.id, "min_circularity", 0.65)
+    assert out["dropped"] == ["min_circ"] and "min_circ" not in sym.params
+    assert effective_params(sym) == {}

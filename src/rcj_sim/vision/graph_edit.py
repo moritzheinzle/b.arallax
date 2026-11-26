@@ -25,6 +25,7 @@ from .registry import NODE_REGISTRY, VisionNode
 # op -> {visible param: legacy params that take precedence over it in eval and C++ emit}
 SHADOWED_PARAMS: dict[str, dict[str, tuple[str, ...]]] = {
     "ellipse_filter": {"min_circularity": ("min_circ",)},
+    "symmetry_score": {"min_circularity": ("min_circ",)},
 }
 
 
