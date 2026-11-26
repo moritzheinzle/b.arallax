@@ -290,7 +290,7 @@
   display: flex;
   flex: none;
   flex-direction: column;
-  width: 340px;
+  width: var(--inspector-w);
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: thin;

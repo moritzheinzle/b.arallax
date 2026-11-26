@@ -35,6 +35,11 @@
   min-width: 0;
 }
 
+/* Selects fill the value column instead of ellipsizing at their natural width. */
+.control > [role='combobox'] {
+  flex: 1 1 auto;
+}
+
 .reset {
   display: flex;
   justify-content: flex-end;

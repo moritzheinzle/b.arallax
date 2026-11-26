@@ -83,7 +83,7 @@ describe('smoke render', () => {
     it(`renders the gallery in ${theme}`, () => {
       setTheme(theme)
       render(<Gallery />)
-      expect(screen.getByText('RCJ Maze Sim design system')).toBeTruthy()
+      expect(screen.getByText('b.arallax design system')).toBeTruthy()
     })
   }
 })

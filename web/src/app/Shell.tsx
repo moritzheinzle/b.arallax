@@ -16,6 +16,7 @@ import { BackendStatsDialog } from './BackendStatsDialog'
 import { Header } from './Header'
 import { Palette } from './Palette'
 import { Rail } from './Rail'
+import { pageTitle } from '../lib/brand'
 import { DEFAULT_PATH, SECTIONS, sectionForPath } from './routes'
 import { SectionErrorBoundary } from './SectionErrorBoundary'
 import { SettingsDialog } from './SettingsDialog'
@@ -50,6 +51,10 @@ function Screen({ id, title }: { id: string; title: string }) {
 export function Shell() {
   const [path] = useLocation()
   const section = sectionForPath(path)?.id ?? null
+  const title = sectionForPath(path)?.title ?? null
+  useEffect(() => {
+    document.title = pageTitle(title)
+  }, [title])
   useEffect(() => {
     setSectionScope(section)
     return () => setSectionScope(null)

@@ -1,3 +1,4 @@
+import { APP_NAME } from '../lib/brand'
 import { Download, FolderOpen, Inbox, Play, Plus, Settings, Trash2, Eye, Maximize, Cpu } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import {
@@ -148,7 +149,7 @@ export function Gallery() {
 
       <main className={s.main}>
         <div className={s.intro}>
-          <h1 className={s.h1}>RCJ Maze Sim design system</h1>
+          <h1 className={s.h1}>{APP_NAME} design system</h1>
           <p className={s.lead}>
             Monochrome. Colour appears only where it carries meaning: errors, maze tiles, victim types and chart data.
             Inter 13px, JetBrains Mono for numbers, 1px borders, 6px radius, 4px grid.

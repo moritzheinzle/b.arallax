@@ -61,10 +61,11 @@ export function curvesFromMetrics(rows: MetricRow[]): Curves {
   }
 }
 
+/** Final evaluation of a run. A metric is null when the run did not record it (shown as a dash, not 0). */
 export interface FinalStats {
-  accuracy: number
-  macroF1: number
-  msPerRoi: number
+  accuracy: number | null
+  macroF1: number | null
+  msPerRoi: number | null
   params: number | null
   onnxKb: number | null
 }
@@ -72,7 +73,7 @@ export interface FinalStats {
 export function finalFromMetrics(rows: MetricRow[]): FinalStats | null {
   const r = rows.find((x) => x.event === 'final')
   if (!r) return null
-  return { accuracy: num(r.accuracy) ?? 0, macroF1: num(r.macro_f1) ?? 0, msPerRoi: num(r.ms_per_roi) ?? 0, params: num(r.params), onnxKb: num(r.onnx_kb) }
+  return { accuracy: num(r.accuracy), macroF1: num(r.macro_f1), msPerRoi: num(r.ms_per_roi), params: num(r.params), onnxKb: num(r.onnx_kb) }
 }
 
 /** Live `detail` payload of a train job on topic `job:<id>`. */

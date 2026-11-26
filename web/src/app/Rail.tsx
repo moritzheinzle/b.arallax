@@ -3,6 +3,7 @@ import { Link, useLocation } from 'wouter'
 import { cx, IconButton, KeyHint, Tooltip, toggleTheme, useTheme } from '../ds'
 import { SECTIONS, sectionForPath } from './routes'
 import { useUi } from './uiStore'
+import { APP_NAME } from '../lib/brand'
 import s from './Rail.module.css'
 
 export function Rail() {
@@ -12,8 +13,8 @@ export function Rail() {
   const openSettings = useUi((u) => u.setSettingsOpen)
   return (
     <nav className={s.rail} aria-label="Sections">
-      <div className={s.logo} aria-hidden>
-        <img className={s.logoImg} src="/parallax-icon.svg" alt="" width={26} height={26} draggable={false} />
+      <div className={s.logo} title={APP_NAME}>
+        <img className={s.logoImg} src="/parallax-icon.svg" alt={APP_NAME} width={26} height={26} draggable={false} />
       </div>
       <div className={s.group}>
         {SECTIONS.map((sec) => (
