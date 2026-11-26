@@ -17,6 +17,7 @@ import { Header } from './Header'
 import { Palette } from './Palette'
 import { Rail } from './Rail'
 import { DEFAULT_PATH, SECTIONS, sectionForPath } from './routes'
+import { SectionErrorBoundary } from './SectionErrorBoundary'
 import { SettingsDialog } from './SettingsDialog'
 import { StatusBar } from './StatusBar'
 import s from './Shell.module.css'
@@ -35,12 +36,14 @@ const SCREENS: Record<string, ComponentType> = {
   robot: lazyNamed(() => import('../features/robot/Robot'), 'RobotScreen'),
 }
 
-function Screen({ id }: { id: string }) {
+function Screen({ id, title }: { id: string; title: string }) {
   const C = SCREENS[id]
   return (
-    <Suspense fallback={<div className={s.loading} aria-busy="true" />}>
-      <C />
-    </Suspense>
+    <SectionErrorBoundary key={id} title={title}>
+      <Suspense fallback={<div className={s.loading} aria-busy="true" />}>
+        <C />
+      </Suspense>
+    </SectionErrorBoundary>
   )
 }
 
@@ -60,7 +63,7 @@ export function Shell() {
           <Switch>
             {SECTIONS.map((sec) => (
               <Route key={sec.id} path={`/${sec.id}/*?`}>
-                <Screen id={sec.id} />
+                <Screen id={sec.id} title={sec.title} />
               </Route>
             ))}
             <Route path="/benchmark">
