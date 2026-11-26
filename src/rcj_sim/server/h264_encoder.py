@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+from fractions import Fraction
 import logging
 import threading
-from fractions import Fraction
 from typing import Any
 
 import cv2

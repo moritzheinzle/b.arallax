@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-import pytest
 from fastapi import FastAPI, WebSocket
 from fastapi.testclient import TestClient
+import pytest
 from starlette.websockets import WebSocketDisconnect
 
 from rcj_sim.server.auth import SESSION_COOKIE, AuthGuard, register_auth

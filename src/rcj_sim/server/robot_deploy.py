@@ -16,8 +16,8 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
-import tempfile
 from pathlib import Path
+import tempfile
 from typing import Any
 
 from ..hardware.deploy import (
@@ -25,10 +25,10 @@ from ..hardware.deploy import (
     ModelSource,
     StepResult,
     VisionModel,
+    parse_resolution,
     plan_deploy,
     run_deploy,
     sha256_file,
-    parse_resolution,
     validate_rel_dst,
 )
 from ..hardware.robot_config import InvalidRobotConfig, ssh_target, validate_remote_dir

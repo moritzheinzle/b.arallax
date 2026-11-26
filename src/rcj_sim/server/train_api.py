@@ -31,8 +31,8 @@ from .schemas.train import (
     ArchList,
     TrainArch,
     TrainPresetInfo,
-    TrainPresetSave,
     TrainPresets,
+    TrainPresetSave,
     TrainSettings,
 )
 from .settings import SettingsError, SettingsStore

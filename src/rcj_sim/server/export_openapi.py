@@ -6,8 +6,8 @@ Uses a stub engine (no GL, no threads): route registration only needs the engine
 from __future__ import annotations
 
 import json
-import sys
 from pathlib import Path
+import sys
 from types import SimpleNamespace
 from typing import Any
 

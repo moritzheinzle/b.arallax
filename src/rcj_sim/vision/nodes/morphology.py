@@ -5,8 +5,17 @@ from __future__ import annotations
 import cv2
 import numpy as np
 
-from ..registry import bool_param, enum_param, float_param, int_param, str_param
-from ..registry import CppEmitContext, EvalContext, VisionNode, ensure_bgr, ensure_gray, register_node
+from ..registry import (
+    CppEmitContext,
+    EvalContext,
+    VisionNode,
+    ensure_bgr,
+    ensure_gray,
+    enum_param,
+    float_param,
+    int_param,
+    register_node,
+)
 
 
 def _cpp_morphology(node: VisionNode, ctx: CppEmitContext) -> None:
@@ -393,7 +402,7 @@ def _cpp_blob_filter(node: VisionNode, ctx: CppEmitContext) -> None:
         f"    for (int li = 1; li < n_lbl_{nid}; ++li) {{",
         f"        int area = stats_{nid}.at<int>(li, cv::CC_STAT_AREA);",
         f"        if (area >= {min_a} && area <= {max_a}) {outs[0]}.setTo(255, labels_{nid} == li);",
-        f"    }}",
+        "    }",
     ])
 
 

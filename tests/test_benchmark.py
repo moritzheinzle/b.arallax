@@ -5,14 +5,14 @@ from __future__ import annotations
 from pathlib import Path
 from types import SimpleNamespace
 
-import pytest
 from fastapi.testclient import TestClient
+import pytest
+from test_server_eval import COMBOS, wait_for
 
 from rcj_sim.core.benchmark import aggregate, cell_from_result
 from rcj_sim.server.app import create_app
 from rcj_sim.server.benchmark_api import validate_matrix
 from rcj_sim.server.engine import Engine
-from test_server_eval import COMBOS, wait_for
 
 MAZE = "assets/practice-2027.rcjmaze.json"
 BODY = {"pipelines": COMBOS, "mazes": [MAZE], "lighting": ["default", "dim"], "max_sim_s": 4.0}

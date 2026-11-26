@@ -7,8 +7,8 @@ flat quads (``uv = 0``) stay solid.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
+import math
 
 import numpy as np
 

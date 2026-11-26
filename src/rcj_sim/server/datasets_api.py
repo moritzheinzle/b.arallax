@@ -9,9 +9,9 @@ generation job (``dataset.*`` kinds).
 from __future__ import annotations
 
 import asyncio
-import hashlib
 from collections.abc import Callable
 from dataclasses import asdict
+import hashlib
 from typing import Any, TypeVar
 
 import cv2

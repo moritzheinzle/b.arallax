@@ -5,15 +5,15 @@ from __future__ import annotations
 import argparse
 import json
 import os
+from pathlib import Path
 import socket
 import sys
 import threading
 import webbrowser
-from pathlib import Path
 
 from .. import __version__
-from .live_api_service import DEFAULT_LIVE_API_PORT
 from .engine import DEFAULT_MAZE, ROOT_DIR, Engine
+from .live_api_service import DEFAULT_LIVE_API_PORT
 from .spa import WEB_DIST
 
 

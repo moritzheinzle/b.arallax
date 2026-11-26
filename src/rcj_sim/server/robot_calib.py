@@ -21,15 +21,15 @@ Data flow
 
 from __future__ import annotations
 
+from concurrent.futures import TimeoutError as FutureTimeout
 import hashlib
 import json
 import logging
+from pathlib import Path
 import threading
 import time
-import zlib
-from concurrent.futures import TimeoutError as FutureTimeout
-from pathlib import Path
 from typing import Any
+import zlib
 
 import cv2
 import numpy as np

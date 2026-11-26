@@ -1,8 +1,10 @@
 """Tests for the Live Run REST API (pose, discovered tiles, and live camera streams)."""
 
 from __future__ import annotations
+
 import json
 import urllib.request
+
 import cv2
 import numpy as np
 

@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from rcj_sim.render.pbr_renderer import LightingSettings, resolve_render_flags
-from rcj_sim.server.schemas.arena import LightingSettings as LightingDto, apply_dto
+from rcj_sim.server.schemas.arena import LightingSettings as LightingDto
+from rcj_sim.server.schemas.arena import apply_dto
 
 
 def test_resolve_render_flags_presets_arena_and_fisheye() -> None:

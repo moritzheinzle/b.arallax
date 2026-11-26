@@ -2,17 +2,17 @@
 
 from __future__ import annotations
 
-import time
 from collections.abc import Callable
 from pathlib import Path
+import time
 
+from fastapi.testclient import TestClient
 import numpy as np
 import pytest
-from fastapi.testclient import TestClient
+from test_stream_perf import MAIN, _BenchClient
 
 from rcj_sim.server.app import create_app
 from rcj_sim.server.engine import Engine
-from test_stream_perf import MAIN, _BenchClient
 
 COMBOS = ["p1-smiley-adaptive-ellipse", "p5-canny-convexhull"]
 BODY = {"combos": COMBOS, "max_sim_s": 6.0, "speed": 0.28, "cam_hz": 12.0}

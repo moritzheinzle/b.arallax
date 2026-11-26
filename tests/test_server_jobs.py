@@ -5,15 +5,15 @@ from __future__ import annotations
 import time
 from types import SimpleNamespace
 
-import pytest
 from fastapi.testclient import TestClient
+import pytest
+from test_server_streams import ws_session
 
 from rcj_sim.server.app import create_app
 from rcj_sim.server.engine import Engine
 from rcj_sim.server.jobs import JobContext, JobManager, JobSpec
 from rcj_sim.server.jobs_demo import demo_gl, demo_process, demo_thread
 from rcj_sim.server.topics import TopicBus
-from test_server_streams import ws_session
 
 
 def wait_for(pred, timeout: float = 5.0) -> bool:

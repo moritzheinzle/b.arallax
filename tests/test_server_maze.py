@@ -5,12 +5,14 @@ from __future__ import annotations
 import dataclasses
 import json
 import math
-import time
 from pathlib import Path
+import time
 from typing import Any
 
-import pytest
 from fastapi.testclient import TestClient
+import pytest
+from test_server_arena_api import wait_for
+from test_server_streams import ws_session  # noqa: F401
 
 from rcj_sim.core.maze_generator import maze_data_to_rcjmaze_2027
 from rcj_sim.core.maze_schema import MazeData, load_maze, maze_data_to_v1_dict, maze_from_dict
@@ -18,8 +20,6 @@ from rcj_sim.server.app import create_app
 from rcj_sim.server.engine import Engine
 from rcj_sim.server.maze_convert import doc_to_maze, maze_to_doc
 from rcj_sim.server.schemas.maze import MazeDoc
-from test_server_arena_api import wait_for
-from test_server_streams import ws_session  # noqa: F401
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = "assets/sample_maze.json"

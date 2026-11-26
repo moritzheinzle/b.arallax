@@ -6,8 +6,8 @@ and deterministic cleanup of all ModernGL FBOs, textures, materials, and workers
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass, field
+import math
 from pathlib import Path
 from typing import Any
 

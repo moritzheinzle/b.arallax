@@ -13,14 +13,14 @@ build jobs.
 
 from __future__ import annotations
 
+from collections import OrderedDict
+from collections.abc import Callable
 import dataclasses
+from dataclasses import dataclass, field
 import hashlib
 import json
 import threading
 import time
-from collections import OrderedDict
-from collections.abc import Callable
-from dataclasses import dataclass, field
 from typing import Any
 
 from ..vision.genetic_evolver import (

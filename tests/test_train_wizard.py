@@ -3,21 +3,18 @@ unique names. The real flow uses a tiny dataset and one epoch."""
 
 from __future__ import annotations
 
+from pathlib import Path
 import threading
 import time
-from pathlib import Path
 from typing import Any
 
-import pytest
 from fastapi.testclient import TestClient
+import pytest
+from test_server_train_tester import client, finish, root_of, wait_for  # noqa: F401  (fixtures)
 
 from rcj_sim.dataset import auto_train
 from rcj_sim.server import train_wizard
-from rcj_sim.server.engine import Engine
 from rcj_sim.server.jobs import JobSpec
-
-from test_server_train_tester import client, finish, root_of, wait_for  # noqa: F401  (fixtures)
-
 
 # -- auto-pick (pure) ------------------------------------------------------------------------------------------
 

@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import argparse
+from http.server import ThreadingHTTPServer
 import importlib.util
 import json
+from pathlib import Path
 import threading
 import urllib.error
 import urllib.request
-from http.server import ThreadingHTTPServer
-from pathlib import Path
 
 
 def _load_pi_calib_module():

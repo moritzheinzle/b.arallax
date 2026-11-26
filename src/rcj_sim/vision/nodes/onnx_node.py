@@ -11,8 +11,16 @@ import time
 import cv2
 import numpy as np
 
-from ..registry import bool_param, enum_param, float_param, int_param, str_param
-from ..registry import CppEmitContext, EvalContext, VisionNode, register_node
+from ..registry import (
+    CppEmitContext,
+    EvalContext,
+    VisionNode,
+    enum_param,
+    float_param,
+    int_param,
+    register_node,
+    str_param,
+)
 
 _STAT_CHECK_INTERVAL_S = 1.0
 
@@ -56,21 +64,21 @@ def _cpp_onnx_classifier(node: VisionNode, ctx: CppEmitContext) -> None:
         f"    cv::Mat src_g_{nid} = ensure_gray(src_bgr);",
         f"    for (size_t ci = 0; ci < {cv_in}.size() && static_cast<int>(patches_{nid}.size()) < {max_rois}; ++ci) {{",
         f"        cv::Rect br = cv::boundingRect({cv_in}[ci]);",
-        f"        int side = std::max(br.width, br.height) + 8;",
-        f"        int cx_r = br.x + br.width / 2, cy_r = br.y + br.height / 2;",
-        f"        int sx0 = cx_r - side / 2, sy0 = cy_r - side / 2, sx1 = sx0 + side, sy1 = sy0 + side;",
+        "        int side = std::max(br.width, br.height) + 8;",
+        "        int cx_r = br.x + br.width / 2, cy_r = br.y + br.height / 2;",
+        "        int sx0 = cx_r - side / 2, sy0 = cy_r - side / 2, sx1 = sx0 + side, sy1 = sy0 + side;",
         f"        int ix0 = std::max(0, sx0), iy0 = std::max(0, sy0), ix1 = std::min(src_g_{nid}.cols, sx1), iy1 = std::min(src_g_{nid}.rows, sy1);",
-        f"        if (ix1 <= ix0 || iy1 <= iy0) continue;",
+        "        if (ix1 <= ix0 || iy1 <= iy0) continue;",
         f"        cv::Mat sub = src_g_{nid}(cv::Rect(ix0, iy0, ix1 - ix0, iy1 - iy0));",
-        f"        if (ix0 != sx0 || iy0 != sy0 || ix1 != sx1 || iy1 != sy1)",
-        f"            cv::copyMakeBorder(sub, sub, iy0 - sy0, sy1 - iy1, ix0 - sx0, sx1 - ix1, cv::BORDER_CONSTANT, cv::Scalar(255));",
-        f"        double pmn = 0.0, pmx = 0.0; cv::minMaxLoc(sub, &pmn, &pmx);",
-        f"        if (pmx - pmn >= 8.0) {{",
+        "        if (ix0 != sx0 || iy0 != sy0 || ix1 != sx1 || iy1 != sy1)",
+        "            cv::copyMakeBorder(sub, sub, iy0 - sy0, sy1 - iy1, ix0 - sx0, sx1 - ix1, cv::BORDER_CONSTANT, cv::Scalar(255));",
+        "        double pmn = 0.0, pmx = 0.0; cv::minMaxLoc(sub, &pmn, &pmx);",
+        "        if (pmx - pmn >= 8.0) {",
         f"            cv::Mat rz; cv::resize(sub, rz, cv::Size({in_sz}, {in_sz}), 0, 0, cv::INTER_AREA);",
         f"            if ({'true' if use_otsu else 'false'}) cv::threshold(rz, rz, 0, 255, cv::THRESH_BINARY | cv::THRESH_OTSU);",
         f"            patches_{nid}.push_back(rz);",
-        f"        }}",
-        f"    }}",
+        "        }",
+        "    }",
         f"    if (patches_{nid}.empty()) {{",
         f"        cv::Mat gray_{nid} = ensure_gray({iv});",
         f"        double mn_{nid} = 0.0, mx_{nid} = 0.0; cv::minMaxLoc(gray_{nid}, &mn_{nid}, &mx_{nid});",
@@ -78,8 +86,8 @@ def _cpp_onnx_classifier(node: VisionNode, ctx: CppEmitContext) -> None:
         f"            cv::Mat rz; cv::resize(gray_{nid}, rz, cv::Size({in_sz}, {in_sz}), 0, 0, cv::INTER_AREA);",
         f"            if ({'true' if use_otsu else 'false'}) cv::threshold(rz, rz, 0, 255, cv::THRESH_BINARY | cv::THRESH_OTSU);",
         f"            patches_{nid}.push_back(rz);",
-        f"        }}",
-        f"    }}",
+        "        }",
+        "    }",
         f"    cv::Mat {outs[0]};",
         f"    std::string {out_txt};",
         f"    if (!patches_{nid}.empty()) {{",
@@ -87,33 +95,33 @@ def _cpp_onnx_classifier(node: VisionNode, ctx: CppEmitContext) -> None:
         f"        net_{nid}_.setInput(blob_{nid});",
         f"        cv::Mat logits_{nid} = net_{nid}_.forward();",
         f"        int ncls = logits_{nid}.cols;",
-        f"        int best_row = 0; std::string cname = \"unknown\"; double best_c = 0.0, best_score = -1.0;",
+        "        int best_row = 0; std::string cname = \"unknown\"; double best_c = 0.0, best_score = -1.0;",
         f"        for (int ri = 0; ri < logits_{nid}.rows; ++ri) {{",
         f"            const float* lp = logits_{nid}.ptr<float>(ri);",
-        f"            float max_l = *std::max_element(lp, lp + ncls);",
-        f"            double sum_e = 0.0; std::vector<double> probs(ncls);",
-        f"            for (int i = 0; i < ncls; ++i) {{ probs[i] = std::exp(lp[i] - max_l); sum_e += probs[i]; }}",
-        f"            int bi = static_cast<int>(std::max_element(probs.begin(), probs.end()) - probs.begin());",
-        f"            double bc = probs[bi] / (sum_e + 1e-12);",
+        "            float max_l = *std::max_element(lp, lp + ncls);",
+        "            double sum_e = 0.0; std::vector<double> probs(ncls);",
+        "            for (int i = 0; i < ncls; ++i) { probs[i] = std::exp(lp[i] - max_l); sum_e += probs[i]; }",
+        "            int bi = static_cast<int>(std::max_element(probs.begin(), probs.end()) - probs.begin());",
+        "            double bc = probs[bi] / (sum_e + 1e-12);",
         f'            std::string cn = bi < static_cast<int>(cls_{nid}_.size()) ? cls_{nid}_[bi] : ("cls" + std::to_string(bi));',
         f'            double sc = bc + ((bc >= {conf_th:.3f} && cn != "unknown") ? 1.0 : 0.0);',
-        f"            if (sc > best_score) {{ best_score = sc; best_row = ri; cname = cn; best_c = bc; }}",
-        f"        }}",
+        "            if (sc > best_score) { best_score = sc; best_row = ri; cname = cn; best_c = bc; }",
+        "        }",
         f"        bool acc = best_c >= {conf_th:.3f};",
         f"        hist_{nid}_.push_back(acc ? cname : \"\");",
         f"        if (static_cast<int>(hist_{nid}_.size()) > {t_votes}) hist_{nid}_.pop_front();",
         f"        if (hist_{nid}_.size() >= 2) {{",
-        f"            std::map<std::string, int> vc; int top_v = 0; std::string top_s;",
+        "            std::map<std::string, int> vc; int top_v = 0; std::string top_s;",
         f"            for (const auto& s : hist_{nid}_) if (!s.empty() && ++vc[s] > top_v) {{ top_v = vc[s]; top_s = s; }}",
-        f"            if (!top_s.empty() && top_v >= 2) {{ cname = top_s; acc = true; }}",
-        f"        }}",
+        "            if (!top_s.empty() && top_v >= 2) { cname = top_s; acc = true; }",
+        "        }",
         f'        {out_txt} = (acc ? "" : "? (") + cname + " " + std::to_string(static_cast<int>(std::round(best_c * 100.0))) + "%" + (acc ? "" : ")");',
         f'        if (acc && cname != "unknown") {{ _last_cnn_label = {out_txt}; _has_victim = true; }}',
         f"        cv::resize(ensure_bgr(patches_{nid}[best_row]), {outs[0]}, cv::Size(128, 128), 0, 0, cv::INTER_NEAREST);",
         f'        cv::putText({outs[0]}, {out_txt}, cv::Point(6, 20), cv::FONT_HERSHEY_SIMPLEX, 0.50, acc ? cv::Scalar(60, 255, 110) : cv::Scalar(0, 180, 255), 2);',
-        f"    }} else {{",
+        "    } else {",
         f"        {outs[0]} = cv::Mat::zeros(128, 128, CV_8UC3);",
-        f"    }}",
+        "    }",
     ])
 
 
@@ -288,7 +296,7 @@ def eval_onnx_classifier(node: VisionNode, ctx: EvalContext) -> np.ndarray | Non
         hist = getattr(node, "_vote_hist", None)
         if hist is None or hist.maxlen != t_votes:
             hist = deque(maxlen=t_votes)
-            setattr(node, "_vote_hist", hist)
+            node._vote_hist = hist
         hist.append(cls_name if accepted else "")
         if len(hist) >= 2:
             top_lbl, top_cnt = Counter(hist).most_common(1)[0]

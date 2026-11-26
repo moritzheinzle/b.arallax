@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 import json
 import queue
 import threading
 import time
-from contextlib import contextmanager
 
 import cv2
+from fastapi.testclient import TestClient
 import numpy as np
 import pytest
-from fastapi.testclient import TestClient
 
 from rcj_sim.server.app import create_app
 from rcj_sim.server.engine import Engine

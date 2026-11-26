@@ -8,16 +8,16 @@ runs on the shared io pool, never on the event loop or the engine thread.
 from __future__ import annotations
 
 import asyncio
-import copy
-import re
 from collections.abc import Callable, Iterable
+import copy
 from pathlib import Path
+import re
 from typing import TypeVar
 
 from fastapi import FastAPI, HTTPException, Response
 
 from ..vision.cpp_export import export_graph_to_cpp
-from ..vision.graph import VisionGraph, load_vision_graph, save_vision_graph
+from ..vision.graph import VisionGraph, save_vision_graph
 from ..vision.graph_edit import GraphError, validate_graph_dict
 from ..vision.nodes import NODE_REGISTRY
 from ..vision.presets import VISION_PRESETS, build_preset_graph

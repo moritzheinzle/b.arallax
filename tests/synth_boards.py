@@ -58,7 +58,7 @@ def poses(n: int, dist: float = 0.34, seed: int = 3, spread: float = 0.0) -> lis
     the board stays near the optical axis, which leaves the higher fisheye coefficients poorly determined."""
     rng = np.random.default_rng(seed)
     out = []
-    for i in range(n):
+    for _ in range(n):
         rv = np.array([rng.uniform(-0.55, 0.55), rng.uniform(-0.55, 0.55), rng.uniform(-0.3, 0.3)])
         # board centre ahead of the camera, offset sideways
         tv = np.array([rng.uniform(-0.06, 0.02) - 0.1, rng.uniform(-0.05, 0.03) - 0.07, dist * rng.uniform(0.85, 1.2)])

@@ -15,10 +15,10 @@ from .schemas.arena import (
     LIGHTING_ATTR_MAP,
     PID_ATTR_MAP,
     SIGNAL_ATTR_MAP,
+    LensSettings,
+    LightSettings,
     apply_dto,
     dto_from_obj,
-    LightSettings,
-    LensSettings,
 )
 from .settings import AppSettings, ArenaSettings, SettingsStore
 

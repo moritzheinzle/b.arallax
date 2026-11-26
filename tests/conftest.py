@@ -1,6 +1,7 @@
 """Shared session-scoped headless GLFW + ModernGL context for tests."""
 
 from __future__ import annotations
+
 from pathlib import Path
 
 import glfw

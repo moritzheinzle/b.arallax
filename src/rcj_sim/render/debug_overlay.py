@@ -13,8 +13,8 @@ import moderngl
 import numpy as np
 
 from ..core.app_context import AppContext
-from . import overlay_geometry as og
 from ..core.math3d import to_gl
+from . import overlay_geometry as og
 from .shaders import load_shader
 
 _UP = np.array([0.0, 1.0, 0.0], dtype=np.float32)

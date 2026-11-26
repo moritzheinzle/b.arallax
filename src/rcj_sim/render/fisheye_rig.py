@@ -1,14 +1,17 @@
 """Dual 160-degree Kannala-Brandt fisheye camera rig with precomputed RGBA16F LUT & async PBO."""
 
 from __future__ import annotations
+
 import ctypes
 from dataclasses import dataclass
 import json
 import math
 from pathlib import Path
+
 import moderngl
 import numpy as np
 from OpenGL import GL as gl
+
 from ..core.math3d import mat4_look_at, mat4_perspective
 from .pbr_renderer import LightingSettings, PBRRenderer
 from .shaders import load_shader

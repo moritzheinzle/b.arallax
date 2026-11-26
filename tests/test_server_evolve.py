@@ -3,15 +3,15 @@ pause latency and partial results, candidate actions (to-vision new/replace, cpp
 
 from __future__ import annotations
 
-import copy
-import json
-import time
 from collections.abc import Callable
+import json
 from pathlib import Path
+import time
 
+from fastapi.testclient import TestClient
 import numpy as np
 import pytest
-from fastapi.testclient import TestClient
+from test_server_streams import WsProbe
 
 from rcj_sim.evolution import BenchmarkSample, ShapedVisionEvaluator
 from rcj_sim.server.app import create_app
@@ -19,7 +19,6 @@ from rcj_sim.server.engine import Engine
 from rcj_sim.server.evolve_bench import BenchmarkCache, BenchmarkEntry, BenchmarkTooLarge, benchmark_key
 from rcj_sim.server.schemas.evolve import BenchmarkMode, BenchmarkRequest
 from rcj_sim.server.vision_tabs import MAX_TABS
-from test_server_streams import WsProbe
 
 REPO = Path(__file__).resolve().parents[1]
 

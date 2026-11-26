@@ -13,9 +13,9 @@ from concurrent.futures import TimeoutError as FutureTimeout
 from pathlib import Path
 from typing import Any, TypeVar
 
-import numpy as np
 from fastapi import Body, FastAPI, HTTPException
 from fastapi.responses import Response
+import numpy as np
 
 from ..core.app_context import AppContext
 from ..core.robot_controller import ReplayFrame
@@ -39,7 +39,6 @@ from .schemas.arena import (
     RobotPose,
     SimSpeedRequest,
 )
-from .schemas.ws import ArenaState
 from .schemas.vision_events import (
     VisionEventsResponse,
     VisionExportRequest,
@@ -47,6 +46,7 @@ from .schemas.vision_events import (
     VisionRecordRequest,
     VisionRecordStatus,
 )
+from .schemas.ws import ArenaState
 from .settings import SettingsError, SettingsStore
 from .vision_events import export_events_to_dataset
 

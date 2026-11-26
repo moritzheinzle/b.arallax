@@ -17,12 +17,12 @@ lighting/lens, and the stored graph is run on it. GL work (:class:`DebugScene`) 
 from __future__ import annotations
 
 import dataclasses
-import hashlib
-import json
-import threading
 from dataclasses import dataclass, field
+import hashlib
 from io import BytesIO
+import json
 from pathlib import Path
+import threading
 from typing import Any
 
 import cv2

@@ -13,17 +13,17 @@ Topics: ``jobs`` (snapshot on subscribe, then ``job.updated`` deltas, <= 10 Hz p
 
 from __future__ import annotations
 
+from collections import deque
+from collections.abc import Callable, Generator
+from concurrent.futures import Future, ThreadPoolExecutor
 import logging
 import multiprocessing as mp
 import queue
 import threading
 import time
 import traceback
-import uuid
-from collections import deque
-from collections.abc import Callable, Generator
-from concurrent.futures import Future, ThreadPoolExecutor
 from typing import Any, Literal
+import uuid
 
 from pydantic import BaseModel, Field
 

@@ -4,17 +4,17 @@
 from __future__ import annotations
 
 import base64
+from collections.abc import Callable
 import json
+from pathlib import Path
 import shutil
 import time
-from collections.abc import Callable
-from pathlib import Path
 from typing import Any
 
 import cv2
+from fastapi.testclient import TestClient
 import numpy as np
 import pytest
-from fastapi.testclient import TestClient
 
 from rcj_sim.dataset import cnn_trainer
 from rcj_sim.dataset.cnn_trainer import OnnxNetWrapper, load_onnx_classifier, predict_onnx_sample

@@ -6,14 +6,13 @@ import json
 import os
 from pathlib import Path
 
-import pytest
+from conftest import MAZE
 from fastapi.testclient import TestClient
+import pytest
 
 from rcj_sim.server.app import create_app
 from rcj_sim.server.engine import Engine
 from rcj_sim.server.runs import RunStore
-
-from conftest import MAZE
 
 
 @pytest.fixture()
@@ -256,7 +255,7 @@ def test_artifact_serving_and_containment(client, tmp_path: Path) -> None:
         r = client.get(f"{base}/{p}")
         assert r.status_code == 404, (p, r.status_code)
         assert b"TOP SECRET" not in r.content and b"nope" not in r.content and b'"kind"' not in r.content, p
-    assert client.get(f"/api/runs/..%2Fx/artifacts/a.txt").status_code == 404
+    assert client.get("/api/runs/..%2Fx/artifacts/a.txt").status_code == 404
     # the listing hides escaping symlinks
     names = [a["name"] for a in client.get(f"/api/runs/{h.id}").json()["artifacts"]]
     assert "link.txt" not in names and not any(n.startswith("linkdir") for n in names) and "sub/a.txt" in names

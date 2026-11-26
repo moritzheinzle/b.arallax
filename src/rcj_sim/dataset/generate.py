@@ -10,14 +10,14 @@ window in between is microseconds and a failure of the second rename restores th
 
 from __future__ import annotations
 
+from collections.abc import Callable
 import json
 import os
+from pathlib import Path
 import shutil
 import time
-import uuid
-from collections.abc import Callable
-from pathlib import Path
 from typing import Any
+import uuid
 
 from .explorer import Dataset, DatasetError, atlas_png, metadata_hash, preview_ids
 from .variance import SmileyVarianceConfig

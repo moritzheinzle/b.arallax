@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+from collections import OrderedDict
 import heapq
 import json
-from collections import OrderedDict
 from pathlib import Path
 import time
 from typing import Any
@@ -12,8 +12,8 @@ from typing import Any
 import cv2
 import numpy as np
 
-from .nodes import NODE_CATALOG_MAP, NODE_REGISTRY
 from .graph_geometry import box_to_source
+from .nodes import NODE_CATALOG_MAP, NODE_REGISTRY
 from .registry import EvalContext, PinDef, VisionLink, VisionNode, ensure_bgr
 
 

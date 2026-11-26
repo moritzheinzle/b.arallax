@@ -9,18 +9,18 @@ import time
 from types import SimpleNamespace
 
 import cv2
-import numpy as np
-import pytest
 from fake_cm5 import FakeCM5, closed_port, make_jpeg
 from fastapi.testclient import TestClient
+import numpy as np
+import pytest
 from test_server_robot import FakeSsh, configure, robot_threads, wait_for
 from test_server_streams import WsProbe, decode
 from test_server_vision import first_tab, frame_meta, sub_out
 
-import rcj_sim.server.vision_streams as vs_mod
 from rcj_sim.core.live_api import LiveRunState
 from rcj_sim.server.app import create_app
 from rcj_sim.server.engine import Engine
+import rcj_sim.server.vision_streams as vs_mod
 from rcj_sim.server.vision_streams import Cm5Source, ExternalSource
 from rcj_sim.vision.graph import VisionGraph
 from rcj_sim.vision.preview_service import evaluate_preview_dual, source_status

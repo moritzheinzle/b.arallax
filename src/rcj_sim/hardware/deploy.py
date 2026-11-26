@@ -15,16 +15,16 @@ destinations through :func:`robot_config.scp_dest`.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from dataclasses import asdict, dataclass, field
 import hashlib
 import inspect
+from pathlib import Path
 import shlex
 import shutil
 import subprocess
 import threading
 import time
-from collections.abc import Callable
-from dataclasses import asdict, dataclass, field
-from pathlib import Path
 from typing import Any, Literal
 
 from .cm5_transport import scp_stream, ssh_stream

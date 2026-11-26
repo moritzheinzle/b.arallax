@@ -21,8 +21,8 @@ from .schemas.train import (
     TesterModelInfo,
     TesterModels,
 )
-from .train_api import latest_dataset_run
 from .tester import BadInput, ModelNotFound, TesterService, decode_image
+from .train_api import latest_dataset_run
 
 T = TypeVar("T")
 

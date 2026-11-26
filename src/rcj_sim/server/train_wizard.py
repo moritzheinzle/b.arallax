@@ -15,18 +15,18 @@ unique (``wiz_<time>_<rand>``) and checked against ``datasets/`` and ``models/``
 from __future__ import annotations
 
 import json
+from pathlib import Path
 import secrets
 import shutil
 import threading
 import time
-from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
 
 from ..dataset.auto_train import CLASSES_PRESET, SIZES, auto_pick, heldout_samples
-from ..dataset.explorer import DatasetStore
 from ..dataset.cnn_trainer import run_train
+from ..dataset.explorer import DatasetStore
 from ..dataset.generate import OLD_PREFIX, STAGING_PREFIX, run_fast2d
 from ..dataset.pose_sampler import SYNTH_CLASS_PRESETS
 from .data_generate import fast2d_spec, run_config

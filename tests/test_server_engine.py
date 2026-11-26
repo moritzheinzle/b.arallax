@@ -5,13 +5,13 @@ from __future__ import annotations
 import subprocess
 import sys
 import time
-import pytest
+
+from conftest import MAZE
 from fastapi.testclient import TestClient
+import pytest
 
 from rcj_sim.server.app import create_app
 from rcj_sim.server.engine import Engine
-
-from conftest import MAZE
 
 
 def _pose(app):

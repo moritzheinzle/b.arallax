@@ -8,10 +8,10 @@ The engine thread reads the two camera frames (GL), hands them to a one-thread w
 
 from __future__ import annotations
 
+from concurrent.futures import Future, ThreadPoolExecutor
 import dataclasses
 import logging
 import time
-from concurrent.futures import Future, ThreadPoolExecutor
 from types import SimpleNamespace
 from typing import Any
 

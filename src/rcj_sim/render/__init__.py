@@ -19,12 +19,12 @@ from .mesh_builder import (
     build_walls_mesh,
 )
 from .pbr_renderer import (
+    MAX_OVERHEAD_LIGHTS,
     DebugLinesRenderer,
     GPUDrawItem,
     GPUInstancedDrawItem,
     GPUMaterial,
     LightingSettings,
-    MAX_OVERHEAD_LIGHTS,
     OverheadLight,
     PBRRenderer,
 )

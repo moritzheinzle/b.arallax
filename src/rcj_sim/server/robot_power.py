@@ -18,14 +18,14 @@ never overlap a deploy or a streamer action.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from dataclasses import dataclass
 import hmac
 import logging
 import secrets
 import subprocess
 import threading
 import time
-from collections.abc import Callable
-from dataclasses import dataclass
 from typing import get_args
 
 from ..hardware.cm5_transport import resolve_ssh_host

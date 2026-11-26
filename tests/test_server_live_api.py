@@ -4,17 +4,17 @@ from __future__ import annotations
 
 import base64
 import json
+from pathlib import Path
 import socket
 import threading
 import time
 import urllib.error
 import urllib.request
-from pathlib import Path
 
 import cv2
+from fastapi.testclient import TestClient
 import numpy as np
 import pytest
-from fastapi.testclient import TestClient
 
 from rcj_sim.core.live_api import LiveRunServer
 from rcj_sim.server.app import create_app

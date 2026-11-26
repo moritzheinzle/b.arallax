@@ -11,12 +11,12 @@ from typing import Any
 import cv2
 import numpy as np
 
-from ..render.fisheye_rig import DualFisheyeRig, FisheyeParams, project_victim_bbox_fisheye
-from ..render.victim_gt import victim_target_radius_m
 from ..core.maze_schema import MazeData, VictimSpec
+from ..render.fisheye_rig import DualFisheyeRig, FisheyeParams, project_victim_bbox_fisheye
 from ..render.pbr_renderer import GPUDrawItem, LightingSettings, PBRRenderer
-from ..vision.graph import VisionGraph
+from ..render.victim_gt import victim_target_radius_m
 from ..vision.gl_interop import apply_sensor_noise, read_gl_texture_bgr
+from ..vision.graph import VisionGraph
 from .curriculum import DIFFICULTY_CURRICULA, apply_curriculum_artifacts, bbox_iou
 from .pose_sampler import (
     SYNTH_CLASS_PRESETS,

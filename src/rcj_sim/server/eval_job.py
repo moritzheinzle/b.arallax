@@ -19,34 +19,34 @@ Run layout (``runs/<id>/``):
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 import copy
+from dataclasses import replace
 import hashlib
+from io import BytesIO
 import json
 import math
+from pathlib import Path
 import re
 import threading
 import time
-from collections.abc import Callable, Iterable
-from dataclasses import replace
-from io import BytesIO
-from pathlib import Path
 from typing import Any
 
 import cv2
 import numpy as np
 
+from ..core.eval_debug import scene_doc, write_combo_debug, write_scene
 from ..core.maze_evaluator import (
     EvalCombo,
     EvalResult,
     build_eval_scene,
     default_eval_combos,
-    drain_gl_errors,
     discover_pipeline_combos,
+    drain_gl_errors,
     release_eval_scene,
     start_eval_session,
     step_eval_session,
 )
-from ..core.eval_debug import scene_doc, write_combo_debug, write_scene
 from ..core.robot_controller import ReplayFrame
 from ..vision.graph import VisionGraph
 from .jobs import JobContext

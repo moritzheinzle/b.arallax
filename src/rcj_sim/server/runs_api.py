@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import asyncio
-import re
 from collections.abc import Callable
 from concurrent.futures import Executor
+import re
 from typing import TypeVar
 
 from fastapi import FastAPI, HTTPException, Query
@@ -15,8 +15,6 @@ from pydantic import BaseModel, ConfigDict, field_validator
 from . import runs_query as rq
 from .runs import RunRecord, RunStore
 from .schemas.common import DeleteResult, RunMetricsResponse
-from .schemas.vision_events import VisionEventsResponse
-from .vision_events import load_run_vision_events
 from .schemas.runs import (
     ArtifactInfo,
     CompareMetrics,
@@ -30,6 +28,8 @@ from .schemas.runs import (
     RunPage,
     RunRef,
 )
+from .schemas.vision_events import VisionEventsResponse
+from .vision_events import load_run_vision_events
 
 T = TypeVar("T")
 

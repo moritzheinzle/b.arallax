@@ -9,9 +9,9 @@ one ``cell`` metric row per finished cell, read back through ``GET /api/benchmar
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterable
 import copy
 import json
-from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
@@ -34,13 +34,13 @@ from .paths import PathNotAllowed, resolve_allowed
 from .runs import RunStore
 from .schemas.benchmark import (
     MAX_CELLS,
-    BenchmarkOptions,
-    MatrixBenchmarkRequest,
-    BenchmarkResult,
-    LightingPresetInfo,
     MAX_LIGHTING,
     MAX_MAZES,
     MAX_PIPELINES,
+    BenchmarkOptions,
+    BenchmarkResult,
+    LightingPresetInfo,
+    MatrixBenchmarkRequest,
 )
 from .settings import SettingsStore
 from .vision_tabs import VisionTabs

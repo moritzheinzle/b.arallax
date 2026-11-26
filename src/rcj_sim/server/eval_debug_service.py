@@ -11,12 +11,12 @@ scene is needed, after ``SCENE_IDLE_S`` without use, and at engine shutdown (``E
 
 from __future__ import annotations
 
-import re
-import threading
-import time
 from collections import OrderedDict
 from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
+import re
+import threading
+import time
 from typing import Any
 
 import cv2
@@ -510,7 +510,7 @@ class DebugService:
                 ent = res_victims[vi] if vi < len(res_victims) else {}
                 d = VictimDiag(index=vi, label=f"({v.col},{v.row}) {v.wall_side} {v.type} {_expected_sub_label(v)}",
                                reported=str(ent.get("status", "MISSED")))
-                for (fi, cam, v_i, fs) in sorted((x for x in done if x[2] == vi), key=lambda x: (x[0], x[1])):
+                for (fi, cam, _v, fs) in sorted((x for x in done if x[2] == vi), key=lambda x: (x[0], x[1])):
                     d.add(fi, cam, fs)
                 exp = _expected_sub_label(v)
                 d.finish(sub_ok=v.type != "cognitive" or exp in str(ent.get("detected", "")))

@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import json
-import subprocess
 from pathlib import Path
+import subprocess
 
 from rcj_sim.hardware.streamer import StreamerOptions, refresh_streamer, start_streamer
 from rcj_sim.server.settings import load_settings

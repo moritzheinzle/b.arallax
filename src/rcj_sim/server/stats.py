@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 import platform
 import sys
 import threading
 import time
-from pathlib import Path
 from typing import Any
 
 from .arena_streams import STREAM_MAIN

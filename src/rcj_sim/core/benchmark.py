@@ -6,8 +6,8 @@ A *cell* is one pipeline on one maze under one lighting preset. Everything is de
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable, Iterable
+import math
 from typing import Any
 
 from ..render.pbr_renderer import LightingSettings

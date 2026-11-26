@@ -5,12 +5,14 @@ from __future__ import annotations
 
 import copy
 import json
+from pathlib import Path
 import shutil
 import time
-from pathlib import Path
 
-import pytest
 from fastapi.testclient import TestClient
+import pytest
+from test_server_streams import WsProbe, decode  # noqa: F401
+from test_server_train_tester import make_dataset
 
 from rcj_sim.server.app import create_app
 from rcj_sim.server.engine import Engine
@@ -19,9 +21,7 @@ from rcj_sim.server.vision_tabs import VisionTabs
 from rcj_sim.vision.cpp_export import export_graph_to_cpp
 from rcj_sim.vision.graph import VisionGraph
 from rcj_sim.vision.nodes import NODE_REGISTRY
-from rcj_sim.vision.presets import VISION_PRESETS, build_default_smiley_graph, build_preset_graph
-from test_server_streams import WsProbe, decode  # noqa: F401
-from test_server_train_tester import make_dataset
+from rcj_sim.vision.presets import VISION_PRESETS, build_preset_graph
 
 REPO = Path(__file__).resolve().parents[1]
 COG = VISION_PRESETS.index("Gray+HSV-Sat ROI -> CNN -> Cognitive")
@@ -182,7 +182,7 @@ def test_param_patch_min_circularity_overrides_legacy_min_circ(client: TestClien
                  {"key": "min_circ", "value": 0.5}, {"key": "nope", "value": 1}):
         assert client.patch(url, json=body).status_code == 422, body
     assert client.patch(f"/api/vision/tabs/{tab['id']}/nodes/9999/params", json={"key": "a", "value": 1}).status_code == 422
-    assert client.patch(f"/api/vision/tabs/nope/nodes/1/params", json={"key": "a", "value": 1}).status_code == 404
+    assert client.patch("/api/vision/tabs/nope/nodes/1/params", json={"key": "a", "value": 1}).status_code == 404
 
 
 def test_odd_and_enum_validation(client: TestClient) -> None:

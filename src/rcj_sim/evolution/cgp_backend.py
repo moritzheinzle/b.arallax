@@ -18,8 +18,6 @@ import random
 from typing import Any
 
 from ..vision.genetic_evolver import (
-    PARAM_SPECS,
-    _enforce_paired_bounds,
     _mutate_params,
     _random_params,
 )

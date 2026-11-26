@@ -13,15 +13,15 @@ temp file + ``os.replace``.
 
 from __future__ import annotations
 
+from collections import Counter
+from dataclasses import dataclass, field
 import hashlib
 import json
 import math
 import os
+from pathlib import Path
 import re
 import threading
-from collections import Counter
-from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any
 
 import cv2

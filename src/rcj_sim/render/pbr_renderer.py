@@ -1,12 +1,24 @@
 """ModernGL PBR renderer with PCF soft shadows, GPU instancing, and batched lighting."""
 
 from __future__ import annotations
+
 from dataclasses import dataclass, field
 import math
 from typing import Any, Literal
+
 import moderngl
 import numpy as np
-from ..core.math3d import kelvin_to_rgb, mat4_identity, mat4_look_at, mat4_ortho, mat4_perspective, mat4_scale, mat4_translate, to_gl
+
+from ..core.math3d import (
+    kelvin_to_rgb,
+    mat4_identity,
+    mat4_look_at,
+    mat4_ortho,
+    mat4_perspective,
+    mat4_scale,
+    mat4_translate,
+    to_gl,
+)
 from .mesh_builder import MeshData
 from .shaders import (
     LED_SHADOW_MAP_SIZE,

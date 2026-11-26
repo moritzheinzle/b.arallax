@@ -5,8 +5,18 @@ from __future__ import annotations
 import cv2
 import numpy as np
 
-from ..registry import bool_param, enum_param, float_param, int_param, str_param
-from ..registry import CppEmitContext, EvalContext, VisionNode, ensure_bgr, ensure_gray, register_node
+from ..registry import (
+    CppEmitContext,
+    EvalContext,
+    VisionNode,
+    bool_param,
+    ensure_bgr,
+    ensure_gray,
+    enum_param,
+    float_param,
+    int_param,
+    register_node,
+)
 
 
 def _cpp_roi_crop(node: VisionNode, ctx: CppEmitContext) -> None:
@@ -22,24 +32,24 @@ def _cpp_roi_crop(node: VisionNode, ctx: CppEmitContext) -> None:
         f"    cv::Mat {outs[0]} = cv::Mat::zeros({empty_sz}, {empty_sz}, {iv}.type());",
         f"    if (!{cv_in}.empty()) {{",
         f"        auto best_it = std::max_element({cv_in}.begin(), {cv_in}.end(), [](const auto& a, const auto& b){{ return cv::contourArea(a) < cv::contourArea(b); }});",
-        f"        cv::Rect r = cv::boundingRect(*best_it);",
+        "        cv::Rect r = cv::boundingRect(*best_it);",
     ])
     if sq_pad:
         ctx.lines.extend([
             f"        int side = std::max(r.width, r.height) + 2 * {pad};",
-            f"        int cx = r.x + r.width / 2, cy = r.y + r.height / 2;",
-            f"        int sx0 = cx - side / 2, sy0 = cy - side / 2, sx1 = sx0 + side, sy1 = sy0 + side;",
+            "        int cx = r.x + r.width / 2, cy = r.y + r.height / 2;",
+            "        int sx0 = cx - side / 2, sy0 = cy - side / 2, sx1 = sx0 + side, sy1 = sy0 + side;",
             f"        int ix0 = std::max(0, sx0), iy0 = std::max(0, sy0), ix1 = std::min({iv}.cols, sx1), iy1 = std::min({iv}.rows, sy1);",
-            f"        if (ix1 > ix0 && iy1 > iy0) {{",
+            "        if (ix1 > ix0 && iy1 > iy0) {",
             f"            cv::Mat sub = {iv}(cv::Rect(ix0, iy0, ix1 - ix0, iy1 - iy0));",
-            f"            if (ix0 != sx0 || iy0 != sy0 || ix1 != sx1 || iy1 != sy1)",
-            f"                cv::copyMakeBorder(sub, sub, iy0 - sy0, sy1 - iy1, ix0 - sx0, sx1 - ix1, cv::BORDER_CONSTANT, cv::Scalar::all(255));",
+            "            if (ix0 != sx0 || iy0 != sy0 || ix1 != sx1 || iy1 != sy1)",
+            "                cv::copyMakeBorder(sub, sub, iy0 - sy0, sy1 - iy1, ix0 - sx0, sx1 - ix1, cv::BORDER_CONSTANT, cv::Scalar::all(255));",
         ])
     else:
         ctx.lines.extend([
             f"        int ix0 = std::max(0, r.x - {pad}), iy0 = std::max(0, r.y - {pad});",
             f"        int ix1 = std::min({iv}.cols, r.x + r.width + {pad}), iy1 = std::min({iv}.rows, r.y + r.height + {pad});",
-            f"        if (ix1 > ix0 && iy1 > iy0) {{",
+            "        if (ix1 > ix0 && iy1 > iy0) {",
             f"            cv::Mat sub = {iv}(cv::Rect(ix0, iy0, ix1 - ix0, iy1 - iy0));",
         ])
     if tsz > 0:
@@ -284,12 +294,12 @@ def _cpp_smiley_32x32(node: VisionNode, ctx: CppEmitContext) -> None:
         f"    cv::Mat {outs[0]} = cv::Mat::zeros({tsz}, {tsz}, CV_8UC1);",
         f"    if (!{cv_in}.empty()) {{",
         f"        auto best_it = std::max_element({cv_in}.begin(), {cv_in}.end(), [](const auto& a, const auto& b){{ return cv::contourArea(a) < cv::contourArea(b); }});",
-        f"        cv::Rect r = cv::boundingRect(*best_it);",
+        "        cv::Rect r = cv::boundingRect(*best_it);",
         f"        int side = std::max(r.width, r.height) + 2 * {pad};",
-        f"        int cx = r.x + r.width / 2, cy = r.y + r.height / 2;",
-        f"        cv::Rect roi(std::max(0, cx - side / 2), std::max(0, cy - side / 2), 0, 0);",
+        "        int cx = r.x + r.width / 2, cy = r.y + r.height / 2;",
+        "        cv::Rect roi(std::max(0, cx - side / 2), std::max(0, cy - side / 2), 0, 0);",
         f"        roi.width = std::min(gray_ref_{nid}.cols - roi.x, side); roi.height = std::min(gray_ref_{nid}.rows - roi.y, side);",
-        f"        if (roi.width > 0 && roi.height > 0) {{",
+        "        if (roi.width > 0 && roi.height > 0) {",
         f"            cv::Mat scaled; cv::resize(gray_ref_{nid}(roi), scaled, cv::Size({tsz}, {tsz}), 0, 0, cv::INTER_AREA);",
         f"            clahe_{nid}_->apply(scaled, scaled);",
     ])
@@ -416,24 +426,24 @@ def _cpp_smiley_algo(node: VisionNode, ctx: CppEmitContext) -> None:
         f'    std::string lbl_{nid} = "fake/none";',
         f"    double ratio_{nid} = static_cast<double>(l_cnt_{nid}) / std::max(r_cnt_{nid}, 1);",
         f"    if (l_cnt_{nid} >= 2 && r_cnt_{nid} >= 2 && ratio_{nid} >= 0.3 && ratio_{nid} <= 3.3 && mpts_{nid}.size() >= 5) {{",
-        f"        int x0 = 999, x1 = -1;",
+        "        int x0 = 999, x1 = -1;",
         f"        for (const auto& pt : mpts_{nid}) {{ x0 = std::min(x0, pt.x); x1 = std::max(x1, pt.x); }}",
-        f"        int span = x1 - x0;",
-        f"        if (span >= 6) {{",
-        f"            double t1 = x0 + span * 0.33, t2 = x0 + span * 0.67;",
-        f"            double end_sum = 0.0, mid_sum = 0.0; int end_n = 0, mid_n = 0;",
+        "        int span = x1 - x0;",
+        "        if (span >= 6) {",
+        "            double t1 = x0 + span * 0.33, t2 = x0 + span * 0.67;",
+        "            double end_sum = 0.0, mid_sum = 0.0; int end_n = 0, mid_n = 0;",
         f"            for (const auto& pt : mpts_{nid}) {{",
-        f"                if (pt.x <= t1 || pt.x >= t2) {{ end_sum += pt.y; end_n++; }}",
-        f"                else {{ mid_sum += pt.y; mid_n++; }}",
-        f"            }}",
-        f"            if (end_n > 0 && mid_n > 0) {{",
-        f"                double diff = (mid_sum / mid_n) - (end_sum / end_n);",
+        "                if (pt.x <= t1 || pt.x >= t2) { end_sum += pt.y; end_n++; }",
+        "                else { mid_sum += pt.y; mid_n++; }",
+        "            }",
+        "            if (end_n > 0 && mid_n > 0) {",
+        "                double diff = (mid_sum / mid_n) - (end_sum / end_n);",
         f'                if (diff > {ct:.3f}) lbl_{nid} = "happy";',
         f'                else if (diff < {-ct:.3f}) lbl_{nid} = "sad";',
         f'                else lbl_{nid} = "neutral";',
-        f"            }}",
-        f"        }}",
-        f"    }}",
+        "            }",
+        "        }",
+        "    }",
         f"    cv::Mat {outs[0]}; cv::resize(ensure_bgr(g32_{nid}), {outs[0]}, cv::Size(128, 128), 0, 0, cv::INTER_NEAREST);",
         f'    bool valid_{nid} = (lbl_{nid} == "happy" || lbl_{nid} == "sad" || lbl_{nid} == "neutral");',
         f'    if (valid_{nid} && !_has_victim) {{ _last_cnn_label = lbl_{nid}; _has_victim = true; }}',
@@ -477,7 +487,7 @@ def eval_smiley_algo(node: VisionNode, ctx: EvalContext) -> np.ndarray | None:
     if l_cnt >= 2 and r_cnt >= 2 and 0.3 <= (l_cnt / max(r_cnt, 1)) <= 3.3 and len(xs) >= 5:
         span = int(xs.max() - xs.min())
         if span >= 6:
-            x0, x1 = int(xs.min()), int(xs.max())
+            x0 = int(xs.min())
             t1 = x0 + span * 0.33
             t2 = x0 + span * 0.67
             ends_y = ys[(xs <= t1) | (xs >= t2)]
