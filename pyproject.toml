@@ -47,3 +47,24 @@ dev = [
 testpaths = ["tests"]
 markers = ["slow: takes more than ~10 s (run with -m slow)"]
 addopts = "-m 'not slow'"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["web", "cm5"]
+
+[tool.ruff.lint]
+# Pyflakes, isort and bugbear. E501 (line length) is not enforced; the formatter is not used yet.
+select = ["E9", "F", "I", "B"]
+ignore = [
+    "B008",  # FastAPI Body()/Query() defaults are the documented pattern
+    "B905",  # zip() without strict=: too noisy for numpy code
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["B011", "B017", "F811"]  # fixtures imported from sibling test modules
+"scripts/perf/render_bench.py" = ["B023"]  # frame() runs inside the loop that defines it
+
+[tool.ruff.lint.isort]
+force-sort-within-sections = true
+known-first-party = ["rcj_sim"]

@@ -57,8 +57,8 @@ jobs:
         with:
           python-version: "3.13"
           enable-cache: true
-      - name: Fatal lint (ruff)
-        run: uvx ruff check --select E9,F63,F7,F82 src/ tests/
+      - name: Lint (ruff, rules in pyproject.toml)
+        run: uvx ruff check src/ tests/ scripts/
       - name: Version sync check
         run: uv run --no-project --python 3.13 python scripts/bump_version.py --check
       - name: Non-GL unit tests
