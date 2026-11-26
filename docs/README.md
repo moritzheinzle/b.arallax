@@ -56,14 +56,15 @@ Historical design and migration documents from the pre-web era and epic `#10` (`
 
 ## CI & GitHub Workflow
 
-- **CI (`.github/workflows/ci.yml`)** runs two fast jobs (~1 minute) on every PR and push to `master`:
-  1. `Web check`: `tsc -b`, `oxlint`, `vitest run`.
-  2. `Python check`: `ruff` fatal lint (`E9,F63,F7,F82`) + non-GL unit tests (including `test_openapi_drift.py`).
+- **CI (`.github/workflows/ci.yml`)** runs fast checks (< 5 min) on every PR and push to `dev` and `main`, aggregated into `CI check`:
+  1. `Web check`: `tsc -b`, `oxlint`, `vitest run`, and `vite build`.
+  2. `Python check (non-GL)`: `ruff` fatal lint (`E9,F63,F7,F82`), version sync (`bump_version.py --check`), and non-GL unit tests (including `test_openapi_drift.py`).
+  3. `Release check` (on PRs to `main`): enforces `dev` or `hotfix/*` source branch, version sync, and wheel contents.
 - **Local-only verification** (requires GPU/GL or a running server; run before merging):
   - `uv run pytest -q` (full Python suite including ModernGL & FastAPI integration tests)
   - `npm --prefix web run e2e` (Playwright end-to-end tests against a real server)
   - `npm --prefix web run perf` (GPU stream & render benchmarks against `perf/baseline.json`)
-- **Issues & PRs**: Use `.github/ISSUE_TEMPLATE/` (`bug.md`, `task.md`) and `.github/pull_request_template.md`. Reference issues with `Closes #N` in PRs targeting `master`.
+- **Issues, Milestones & PRs**: Follow [CONTRIBUTING.md](../CONTRIBUTING.md) — use `.github/ISSUE_TEMPLATE/` (`bug_report.yml`, `feature_request.yml`, `task.yml`) with labels and milestones, and `.github/pull_request_template.md`. Reference issues with `Closes #N` in PRs targeting `dev` (or `dev` -> `main` for releases).
 
 ---
 

@@ -6,6 +6,7 @@ on:
     branches: [dev, main]
   workflow_dispatch:
 
+# Superseded runs of a pull request are cancelled.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -13,23 +14,98 @@ concurrency:
 permissions:
   contents: read
 
+# Fast checks (< 5 min): web types/lint/unit tests + Python fatal lint and non-GL unit tests.
+# Full GL/GPU pytest, Playwright e2e and perf benchmarks run locally before merging (see CLAUDE.md).
 jobs:
-  ci:
-    name: CI check
+  web:
+    name: Web check
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          sparse-checkout: web
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm --prefix web ci --no-audit --no-fund
+      # Same three steps as `npm run check`, in parallel to save time on the 2-core runner.
+      - name: Types, lint and unit tests
+        working-directory: web
+        run: |
+          npx tsc -b & p1=$!
+          npx oxlint & p2=$!
+          npx vitest run & p3=$!
+          fail=0
+          for p in $p1 $p2 $p3; do wait "$p" || fail=1; done
+          exit $fail
+      - name: Production build
+        run: npm --prefix web run build
 
-      - name: Baseline check
-        run: echo "CI check passed — add language-specific lint/test steps as the codebase grows."
+  python:
+    name: Python check (non-GL)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - name: Fatal lint (ruff)
+        run: uvx ruff check --select E9,F63,F7,F82 src/ tests/
+      - name: Version sync check
+        run: uv run --no-project --python 3.13 python scripts/bump_version.py --check
+      - name: Non-GL unit tests
+        env:
+          PYTHONPATH: src
+        run: |
+          uv run --no-project --python 3.13 \
+            --with pytest --with numpy --with pillow --with fastapi \
+            --with httpx --with pydantic --with moderngl --with PyOpenGL \
+            --with openexr --with cascadio --with opencv-python-headless \
+            pytest -q --noconftest \
+              tests/test_overlay_geometry.py \
+              tests/test_maze_and_robot.py \
+              tests/test_maze_rules.py \
+              tests/test_shipped_mazes.py \
+              tests/test_node_param_specs.py \
+              tests/test_robot_config.py \
+              tests/test_robot_link.py \
+              tests/test_live_api.py \
+              tests/test_stream_encode.py \
+              tests/test_h264_encoder.py \
+              tests/test_render_quality.py \
+              tests/test_vision_events.py \
+              tests/test_undistort_roi_space.py \
+              tests/test_frame_fixture.py \
+              tests/test_server_cli.py \
+              tests/test_openapi_drift.py \
+              tests/test_version.py
+
+  ci:
+    name: CI check
+    if: always()
+    needs: [web, python]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Verify required CI jobs
+        run: |
+          if [[ "${{ needs.web.result }}" != "success" || "${{ needs.python.result }}" != "success" ]]; then
+            echo "::error::Required CI jobs failed (web=${{ needs.web.result }}, python=${{ needs.python.result }})."
+            exit 1
+          fi
 
   release-check:
     name: Release check
     if: github.event_name == 'pull_request' && github.base_ref == 'main'
-    needs: [ci]
+    needs: [web, python]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -40,3 +116,34 @@ jobs:
             echo "::error::PRs to main must come from 'dev' or 'hotfix/*' (got '$HEAD_REF')."
             exit 1
           fi
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - name: Verify synchronized server & frontend version
+        run: uv run --no-project --python 3.13 python scripts/bump_version.py --check
+      - name: Build web frontend
+        run: |
+          npm --prefix web ci --no-audit --no-fund
+          npm --prefix web run build
+      - name: Build Python wheel & sdist
+        run: uv build
+      - name: Verify wheel contents
+        run: |
+          uv run --no-project --python 3.13 python -c '
+          import glob, zipfile
+          wheels = glob.glob("dist/*.whl")
+          assert len(wheels) == 1, wheels
+          with zipfile.ZipFile(wheels[0]) as zf:
+              names = set(zf.namelist())
+              assert "rcj_sim/web_dist/index.html" in names, "web_dist/index.html missing from wheel"
+          print("Verified wheel:", wheels[0])
+          '
