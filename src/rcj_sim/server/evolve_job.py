@@ -16,14 +16,14 @@ that got past initialisation, so a cancelled run's partial result is on disk too
 
 from __future__ import annotations
 
+from collections import OrderedDict
+from collections.abc import Callable
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 import copy
 import dataclasses
 import logging
 import threading
 import time
-from collections import OrderedDict
-from collections.abc import Callable
-from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from typing import Any
 
 from ..evolution import (

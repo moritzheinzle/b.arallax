@@ -14,12 +14,12 @@ artifacts have a different shape) with artifacts ``evaluation.json`` (summary + 
 from __future__ import annotations
 
 import base64
-import threading
-import time
 from collections import OrderedDict
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
+import threading
+import time
 from typing import Any
 
 import cv2

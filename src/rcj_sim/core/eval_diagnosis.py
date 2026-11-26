@@ -14,7 +14,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from .eval_debug import Candidate, FrameEval, GraphCaps, Roi
+from .eval_debug import Candidate, FrameEval, GraphCaps
 from .maze_evaluator import _expected_sub_label
 
 STAGES = ("contour", "shape_gate", "classifier", "ring_decode")  # per-frame stages, in order

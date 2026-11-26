@@ -5,8 +5,14 @@ from __future__ import annotations
 import cv2
 import numpy as np
 
-from ..registry import bool_param, enum_param, float_param, int_param, str_param
-from ..registry import CppEmitContext, EvalContext, VisionNode, ensure_bgr, register_node
+from ..registry import (
+    CppEmitContext,
+    EvalContext,
+    VisionNode,
+    ensure_bgr,
+    enum_param,
+    register_node,
+)
 
 
 def _cpp_grayscale(node: VisionNode, ctx: CppEmitContext) -> None:

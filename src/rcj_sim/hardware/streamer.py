@@ -7,9 +7,9 @@ never need a network. The host is validated (:mod:`robot_config`) and all remote
 
 from __future__ import annotations
 
-import subprocess
 from collections.abc import Callable
 from dataclasses import dataclass
+import subprocess
 
 from .cm5_transport import ssh_run
 from .robot_config import remote_path, ssh_target, validate_host

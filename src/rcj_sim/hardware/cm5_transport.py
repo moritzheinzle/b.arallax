@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
+from collections import deque
+from collections.abc import Callable
 import http.client
 import json
 from pathlib import Path
 import subprocess
 import threading
 import time
-from collections import deque
-from collections.abc import Callable
 from typing import Any
 
 

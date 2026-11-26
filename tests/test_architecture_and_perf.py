@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 import subprocess
 import sys
 import time
-from pathlib import Path
 
 import moderngl
 import numpy as np
@@ -16,7 +16,6 @@ from rcj_sim.core.robot_controller import RobotController
 from rcj_sim.dataset.synth_2d import iter_generate_fast_2d_dataset
 from rcj_sim.render.mesh_builder import build_walls_mesh
 from rcj_sim.vision.cpp_export import export_graph_to_cpp
-from rcj_sim.vision.graph import VisionGraph
 from rcj_sim.vision.presets import build_default_smiley_graph
 from rcj_sim.vision.registry import NODE_REGISTRY
 from rcj_sim.vision.worker import VisionWorker

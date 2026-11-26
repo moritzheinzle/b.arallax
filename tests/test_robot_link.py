@@ -6,8 +6,8 @@ import threading
 import time
 from typing import Any
 
-import pytest
 from fake_cm5 import FakeCM5, SilentServer, closed_port, make_board_jpeg, make_jpeg
+import pytest
 
 from rcj_sim.hardware.robot_config import LinkConfig
 from rcj_sim.hardware.robot_link import ENDPOINTS, LinkError, RobotLink, detect_corners, jpeg_size

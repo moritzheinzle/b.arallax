@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import shutil
 from pathlib import Path
+import shutil
 
 import cv2
 import numpy as np
@@ -199,8 +199,8 @@ def test_legacy_hub_pinhole_path(pinhole_set, tmp_path: Path) -> None:
     import json
     import time
 
-    from rcj_sim.render.fisheye_rig import FisheyeParams
     from rcj_sim.hardware.pi_calib_hub import PiCalibState, calibrate_and_apply_pi
+    from rcj_sim.render.fisheye_rig import FisheyeParams
 
     root = tmp_path / "root"
     shutil.copytree(pinhole_set[0], root / "assets" / "checkerboards" / "cam0")

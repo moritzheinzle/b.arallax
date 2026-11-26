@@ -9,9 +9,9 @@ from typing import Protocol
 
 import numpy as np
 
+from ..render.mesh_builder import WallAABB
 from .math3d import mat4_rotate_x, mat4_rotate_y, mat4_translate
 from .maze_schema import MazeData
-from ..render.mesh_builder import WallAABB
 
 
 def _wrap_angle(rad: float) -> float:

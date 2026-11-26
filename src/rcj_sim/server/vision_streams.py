@@ -10,13 +10,13 @@ flight is skipped until it finishes.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Hashable
+from concurrent.futures import ThreadPoolExecutor
 import copy
 import dataclasses
 import logging
 import threading
 import time
-from collections.abc import Callable, Hashable
-from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 import cv2
@@ -31,15 +31,15 @@ from ..vision.preview_service import (
     SourceRegistry,
     SourceStatus,
     UnavailableSource,
-    evaluate_preview,
     dual_src,
+    evaluate_preview,
     evaluate_preview_dual,
     source_status,
 )
 from .arena_streams import ArenaStreams
 from .data_streams import DataStreams
 from .schemas.arena import DetectionBox
-from .schemas.vision import NodeTimingMeta, TabSource, VisionDetectionMeta, VisionFrameMeta
+from .schemas.vision import NodeTimingMeta, VisionDetectionMeta, VisionFrameMeta
 from .streams import RenderRequest, StreamHub, StreamSpec
 from .vision_tabs import Tab, VisionTabs
 

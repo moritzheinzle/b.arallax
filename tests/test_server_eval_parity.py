@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import copy
 import json
-import time
 from pathlib import Path
+import time
 
-import pytest
 from fastapi.testclient import TestClient
+import pytest
+from test_server_eval import wait_for  # noqa: F401
 
 from rcj_sim.server.app import create_app
 from rcj_sim.server.engine import Engine
@@ -16,7 +17,6 @@ from rcj_sim.server.eval_job import graph_hash
 from rcj_sim.server.jobs import GL_BUDGET_IDLE_S
 from rcj_sim.server.settings import AppSettings, SettingsStore, load_settings
 from rcj_sim.vision.graph import VisionGraph
-from test_server_eval import wait_for  # noqa: F401
 
 PIPE = "assets/vision_pipelines/smiley_default.json"
 

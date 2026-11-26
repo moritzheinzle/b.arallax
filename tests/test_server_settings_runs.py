@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import json
 import logging
+from pathlib import Path
 import threading
 import time
-from pathlib import Path
 
-import pytest
+from conftest import MAZE
 from fastapi.testclient import TestClient
+import pytest
+from test_server_streams import ws_session  # noqa: F401  (pytest fixture)
 
 from rcj_sim.server.app import create_app
 from rcj_sim.server.engine import Engine
@@ -18,9 +20,6 @@ from rcj_sim.server.jobs_demo import demo_process, demo_thread
 from rcj_sim.server.runs import RunStore, append_metric
 from rcj_sim.server.settings import SCHEMA_VERSION, AppSettings, SettingsError, SettingsStore, load_settings
 from rcj_sim.server.topics import TopicBus
-
-from conftest import MAZE
-from test_server_streams import ws_session
 
 
 class Sink:

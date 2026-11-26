@@ -20,9 +20,9 @@ failure or a nonsensical solution (non-finite or non-positive focal length, prin
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+import math
 from pathlib import Path
 from typing import Any, Literal
 

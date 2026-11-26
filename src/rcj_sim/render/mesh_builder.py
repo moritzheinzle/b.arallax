@@ -1,13 +1,16 @@
 """3D geometry builders for the RCJ maze, victims, and compact CM5 robot."""
 
 from __future__ import annotations
+
 from dataclasses import dataclass
 import functools
 import json
 import math
 from pathlib import Path
 import struct
+
 import numpy as np
+
 from ..core.maze_schema import CardinalDir, MazeData, TileSpec, VictimSpec
 
 _ROOT_DIR = Path(__file__).resolve().parents[3]

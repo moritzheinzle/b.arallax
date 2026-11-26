@@ -59,7 +59,7 @@ Historical design and migration documents from the pre-web era and epic `#10` (`
 
 - **CI (`.github/workflows/ci.yml`)** runs fast checks (< 5 min) on every PR and push to `dev` and `main`, aggregated into `CI check`:
   1. `Web check`: `tsc -b`, `oxlint`, `vitest run`, and `vite build`.
-  2. `Python check (non-GL)`: `ruff` fatal lint (`E9,F63,F7,F82`), version sync (`bump_version.py --check`), and non-GL unit tests (including `test_openapi_drift.py`).
+  2. `Python check (non-GL)`: `ruff` lint (pyflakes, isort, bugbear; config in `pyproject.toml`), version sync (`bump_version.py --check`), and non-GL unit tests (including `test_openapi_drift.py`).
   3. `Release check` (on PRs to `main`): enforces `dev` or `hotfix/*` source branch, version sync, and wheel contents.
 - **Local-only verification** (requires GPU/GL or a running server; run before merging):
   - `uv run pytest -q` (full Python suite including ModernGL & FastAPI integration tests)

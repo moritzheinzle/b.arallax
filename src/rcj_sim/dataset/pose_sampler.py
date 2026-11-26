@@ -14,7 +14,7 @@ from ..core.maze_generator import _COGNITIVE_RING_PRESETS, _random_high_contrast
 from ..core.maze_schema import MazeData, SmileyStyle, VictimSpec
 from ..render.pbr_renderer import GPUDrawItem, LightingSettings, PBRRenderer
 from ..render.textures import generate_victim_pbr
-from ..render.victim_gt import segment_clear_of_walls as _is_segment_clear_of_walls
+from ..render.victim_gt import segment_clear_of_walls as _is_segment_clear_of_walls  # noqa: F401  (re-exported)
 
 SYNTH_SMILEY_SUBTYPES = ["happy", "sad", "neutral"]
 SYNTH_FAKE_SUBTYPES = [

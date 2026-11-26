@@ -6,19 +6,18 @@ from __future__ import annotations
 
 import hashlib
 import json
+from pathlib import Path
 import subprocess
 import threading
 import time
-from pathlib import Path
 
 import cv2
-import numpy as np
-import pytest
 from fake_cm5 import FakeCM5, make_board_jpeg
 from fastapi.testclient import TestClient
+import numpy as np
+import pytest
 from synth_boards import make_set
 
-from rcj_sim.hardware.calibration import Board, calibrate
 from rcj_sim.server.app import create_app
 from rcj_sim.server.engine import Engine
 

@@ -2,45 +2,45 @@
 
 from __future__ import annotations
 
-import tempfile
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
+import tempfile
 from typing import Any
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .. import __version__
-from .engine import ROOT_DIR, Engine
+from .arena_api import register_arena
+from .arena_apply import install_arena_settings
+from .auth import AuthGuard, register_auth
+from .benchmark_api import register_benchmark
+from .data_api import register_data
+from .data_generate import register_data_generate
+from .datasets_api import register_datasets
+from .engine import Engine
+from .eval_api import register_eval
+from .eval_debug_api import register_eval_debug
+from .evolve_api import register_evolve
 from .jobs import JobInfo, JobSpec
 from .jobs_api import register_jobs
 from .live_api_service import DEFAULT_LIVE_API_PORT, LiveApiService
+from .maze_api import register_maze
 from .robot_api import register_robot
 from .robot_service import RobotService
 from .runs import RunStore, git_info
 from .runs_api import register_runs
-from .spa import WEB_DIST, register_spa
 from .schemas.meta import BackendStats, GlInfo, Meta
+from .schemas.ws import WsSchema
+from .settings import SettingsStore
+from .settings_api import register_settings
+from .spa import WEB_DIST, register_spa
 from .stats import StatsSampler
-from .schemas.ws import WsSchema, ws_schema_example
-from .arena_api import register_arena
-from .data_api import register_data
-from .data_generate import register_data_generate
-from .datasets_api import register_datasets
-from .benchmark_api import register_benchmark
-from .eval_api import register_eval
-from .eval_debug_api import register_eval_debug
-from .evolve_api import register_evolve
 from .tester_api import register_tester
 from .train_api import register_train
 from .train_wizard import register_train_wizard
-from .maze_api import register_maze
-from .arena_apply import install_arena_settings
-from .auth import AuthGuard, register_auth
-from .settings import SettingsStore
-from .settings_api import register_settings
 from .vision_api import register_vision
 from .vision_tabs import VisionTabs
 from .ws import register_ws

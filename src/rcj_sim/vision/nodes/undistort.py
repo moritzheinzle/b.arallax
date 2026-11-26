@@ -2,13 +2,11 @@
 
 from __future__ import annotations
 
-
 import cv2
 import numpy as np
 
-from ..registry import enum_param, float_param
 from ..graph_geometry import UndistortTransform
-from ..registry import CppEmitContext, EvalContext, VisionNode, register_node
+from ..registry import CppEmitContext, EvalContext, VisionNode, enum_param, float_param, register_node
 
 
 def _focal_norm(cal: object, aspect: float) -> tuple[float, float]:

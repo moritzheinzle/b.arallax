@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from ..registry import NODE_REGISTRY, build_node_catalog, build_node_catalog_map
+
 # Import every node module so @register_node populates NODE_REGISTRY
 from . import (  # noqa: F401
     cognitive,
@@ -15,7 +17,6 @@ from . import (  # noqa: F401
     threshold,
     undistort,
 )
-from ..registry import NODE_REGISTRY, build_node_catalog, build_node_catalog_map
 
 NODE_CATALOG = build_node_catalog()
 NODE_CATALOG_MAP = build_node_catalog_map()

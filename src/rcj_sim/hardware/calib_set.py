@@ -11,11 +11,11 @@ what the hub itself captured from the stream, which is what the legacy desktop U
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 import json
 import os
-import re
-from dataclasses import dataclass
 from pathlib import Path
+import re
 
 import cv2
 import numpy as np

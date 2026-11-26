@@ -3,15 +3,14 @@
 from __future__ import annotations
 
 import shutil
-from pathlib import Path
 
+from fastapi.testclient import TestClient
 import numpy as np
 import pytest
-from fastapi.testclient import TestClient
+from test_server_eval import wait_for  # noqa: F401
 
 from rcj_sim.server.app import create_app
 from rcj_sim.server.engine import Engine
-from test_server_eval import wait_for  # noqa: F401
 
 PRACTICE = "assets/practice-2027.rcjmaze.json"
 PIPE = "file:assets/vision_pipelines/smiley_cognitive_sim.json"
@@ -52,7 +51,7 @@ def url(run: str, tail: str = "") -> str:
 
 def test_recorded_artifacts_hold_no_images(finished) -> None:
     c, run, root = finished
-    art = next(root.glob(f"*/artifacts"))
+    art = next(root.glob("*/artifacts"))
     assert (art / "debug" / "scene.json").is_file()
     base = art / "combos" / SLUG / "debug"
     assert {p.name for p in base.iterdir()} >= {"graph.json", "frames.npz", "meta.json"}

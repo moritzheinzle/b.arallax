@@ -5,14 +5,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+from pathlib import Path
 import subprocess
 import sys
 import threading
 import time
-from pathlib import Path
 
-import pytest
 from fastapi.testclient import TestClient
+import pytest
 
 from rcj_sim.hardware.cm5_transport import TAIL_LINES, run_streaming
 from rcj_sim.hardware.robot_config import remote_path, scp_dest

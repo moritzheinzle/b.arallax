@@ -7,8 +7,8 @@ sensors use). The hit gives the tile on the camera side, the wall side and the p
 
 from __future__ import annotations
 
-import math
 from functools import lru_cache
+import math
 from typing import Any
 
 import numpy as np

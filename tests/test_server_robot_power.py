@@ -5,13 +5,13 @@ mismatched token NEVER reaches either transport."""
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 import subprocess
 import threading
-from pathlib import Path
 
-import pytest
 from fake_cm5 import FakeCM5
 from fastapi.testclient import TestClient
+import pytest
 
 from rcj_sim.server import robot_power
 from rcj_sim.server.app import create_app

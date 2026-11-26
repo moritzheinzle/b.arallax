@@ -22,8 +22,7 @@ import numpy as np
 
 from .graph import VisionGraph
 from .nodes import NODE_REGISTRY
-from .registry import PinDef, VisionLink, VisionNode, ensure_bgr
-
+from .registry import VisionNode, ensure_bgr
 
 # ---------------------------------------------------------------------------
 # Dynamic Typed Operator Pools (discovered from NODE_REGISTRY)
@@ -1024,11 +1023,10 @@ def iter_build_3d_benchmark_pack(
         collect_solid_walls,
         sample_victim_render_pose,
     )
+    from ..dataset.variance import LightingVarianceConfig, NoiseVarianceConfig, RobotPoseRangeConfig
     from ..render.fisheye_rig import project_victim_bbox_fisheye
     from ..render.victim_gt import victim_target_radius_m
     from .gl_interop import read_gl_texture_bgr
-
-    from ..dataset.variance import LightingVarianceConfig, NoiseVarianceConfig, RobotPoseRangeConfig
 
     rng = random.Random(int(seed))
     n = max(4, int(num_samples))
@@ -1190,8 +1188,8 @@ def iter_build_cached_maze_benchmark(
     Generator for a GL-slice job: yields ``(fraction, text)`` after every camera render (and every 40 physics
     steps in between), returns the samples."""
     from ..core.robot_controller import RobotController
-    from ..dataset.pose_sampler import _is_segment_clear_of_walls
     from ..render.fisheye_rig import project_victim_bbox_fisheye
+    from ..render.victim_gt import segment_clear_of_walls as _is_segment_clear_of_walls
     from ..render.victim_gt import victim_target_radius_m
     from .gl_interop import read_gl_texture_bgr
 

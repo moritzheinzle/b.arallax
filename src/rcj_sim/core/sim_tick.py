@@ -6,10 +6,10 @@ No UI imports allowed here.
 
 from __future__ import annotations
 
-import math
-import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
+import math
+import time
 from typing import Any
 
 import numpy as np

@@ -1,12 +1,14 @@
 """Tests for 2027 maze generation, victim textures, and STEP robot geometry."""
 
 from __future__ import annotations
+
 from pathlib import Path
+
 import numpy as np
 
-from rcj_sim.dataset.pose_sampler import randomize_victim_in_place
 from rcj_sim.core.maze_generator import GeneratorConfig, generate_rcjmaze_2027, save_rcjmaze_json
 from rcj_sim.core.maze_schema import SmileyStyle, VictimSpec, load_maze
+from rcj_sim.dataset.pose_sampler import randomize_victim_in_place
 from rcj_sim.render.mesh_builder import build_robot_meshes
 from rcj_sim.render.textures import generate_victim_pbr
 
@@ -130,8 +132,8 @@ def test_victim_signal_stand_blink_consensus_and_new_tile_rearm() -> None:
 
 
 def test_7_tof_sensor_layout(tmp_path: Path) -> None:
-    from rcj_sim.render.mesh_builder import build_walls_mesh
     from rcj_sim.core.robot_controller import RobotController
+    from rcj_sim.render.mesh_builder import build_walls_mesh
 
     out_p = tmp_path / "tof_maze.rcjmaze.json"
     save_rcjmaze_json(generate_rcjmaze_2027(GeneratorConfig(width=4, height=4, seed=42)), out_p)
@@ -150,6 +152,7 @@ def test_7_tof_sensor_layout(tmp_path: Path) -> None:
 def test_pid_turns_stay_centered_in_tile() -> None:
     """Both frontier and wall-follow policies must drive to the tile center before turning."""
     import math
+
     from rcj_sim.core.robot_controller import RobotController
     from rcj_sim.render.mesh_builder import build_alu_posts_mesh, build_walls_mesh
 

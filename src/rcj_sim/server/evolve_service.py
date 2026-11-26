@@ -12,12 +12,12 @@ Nothing here touches GL, and the engine never waits for an evaluation.
 
 from __future__ import annotations
 
-import logging
-import threading
 from collections import OrderedDict
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+import logging
+import threading
 from typing import Any
 
 from ..evolution import Candidate, render_candidate_preview

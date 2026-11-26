@@ -7,9 +7,9 @@ here and re-checked at every use: plain hostnames, SSH config aliases and IPv4 a
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 import re
 import shlex
-from dataclasses import dataclass
 
 _HOST_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$")
 _USER_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9._-]*$")

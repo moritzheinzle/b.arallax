@@ -1,8 +1,10 @@
 """CNN tester helpers: ONNX export, single/batch evaluation and perturbation."""
 
 from __future__ import annotations
+
 from dataclasses import dataclass
 from pathlib import Path
+
 import numpy as np
 
 
@@ -17,8 +19,13 @@ class DatasetSample:
 
 
 def test_cnn_tester_onnx_evaluators(tmp_path: Path) -> None:
-    import torch
-    from rcj_sim.dataset.cnn_trainer import TinySmileyCNN, evaluate_onnx_on_samples, export_tiny_cnn_onnx, load_onnx_classifier, predict_onnx_sample
+    from rcj_sim.dataset.cnn_trainer import (
+        TinySmileyCNN,
+        evaluate_onnx_on_samples,
+        export_tiny_cnn_onnx,
+        load_onnx_classifier,
+        predict_onnx_sample,
+    )
 
     model = TinySmileyCNN(num_classes=2)
     out_onnx = tmp_path / "test_model.onnx"

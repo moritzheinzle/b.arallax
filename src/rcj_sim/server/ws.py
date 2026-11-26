@@ -6,9 +6,9 @@ Incoming messages are parsed through ``schemas.ws.ClientMsg``; outgoing ones are
 from __future__ import annotations
 
 import asyncio
+from collections import deque
 import logging
 import threading
-from collections import deque
 from typing import Any
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
@@ -21,8 +21,8 @@ from .schemas.ws import (
     CLIENT_MSG,
     ErrorMsg,
     HelloMsg,
-    InputBase,
     InputAutoMsg,
+    InputBase,
     InputBlurMsg,
     InputKeyMsg,
     InputOrbitMsg,

@@ -8,19 +8,19 @@ subscription's slot, from where the WebSocket sender task pulls it (:meth:`Strea
 
 from __future__ import annotations
 
+from collections import OrderedDict, deque
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
 import itertools
 import struct
 import threading
 import time
-from collections import OrderedDict, deque
-from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 import cv2
 import numpy as np
 
-from .h264_encoder import H264Encoder, HAVE_H264
+from .h264_encoder import HAVE_H264, H264Encoder
 
 # -- wire header ---------------------------------------------------------------------------------
 

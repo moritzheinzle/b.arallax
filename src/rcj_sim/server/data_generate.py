@@ -12,8 +12,8 @@ from __future__ import annotations
 
 import copy
 import json
-import time
 from pathlib import Path
+import time
 from typing import Any
 
 from fastapi import Body, FastAPI, HTTPException
@@ -45,8 +45,8 @@ from .schemas.data import (
     GenMode,
     GenPresetApplied,
     GenPresetInfo,
-    GenPresetSave,
     GenPresets,
+    GenPresetSave,
     RoiMode,
     RoiScript,
     RoiScripts,

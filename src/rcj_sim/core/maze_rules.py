@@ -63,9 +63,9 @@ Dimensions (Spec 2.1)
 
 from __future__ import annotations
 
-import math
 from collections import deque
 from dataclasses import dataclass
+import math
 from typing import Literal
 
 from .maze_schema import CardinalDir, MazeData, TileSpec, VictimSpec
@@ -345,7 +345,7 @@ def _check_ramps(c: _Ctx) -> None:
             if not neighbors_one(m, key, end):
                 c.err("ramp.disconnected", f"The {_SHORT[end]} end of the ramp meets no tile at its height.", t, end)
     clearance = m.settings.ceiling_clearance_mm / 1000.0
-    for (col, row), keys in m.get_index().tile_keys_by_xz.items():
+    for _xz, keys in m.get_index().tile_keys_by_xz.items():
         flats = sorted((m.tiles[k] for k in keys if m.tiles[k].floor != "ramp"), key=lambda x: x.elevation_m)
         for lo, hi in zip(flats, flats[1:], strict=False):
             if hi.elevation_m - lo.elevation_m < clearance - 1e-6:

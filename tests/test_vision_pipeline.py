@@ -1,14 +1,14 @@
 """Tests for the OpenCV Vision Node Graph, logic gates, 32x32 output, caching, and C++ export."""
 
 from __future__ import annotations
+
 import cv2
 import numpy as np
 
 from rcj_sim.vision.cpp_export import export_graph_to_cpp
-from rcj_sim.vision.presets import VISION_PRESETS
-from rcj_sim.vision.graph import VisionGraph
 from rcj_sim.vision.gl_interop import apply_sensor_noise
-from rcj_sim.vision.presets import build_default_smiley_graph, build_preset_graph
+from rcj_sim.vision.graph import VisionGraph
+from rcj_sim.vision.presets import VISION_PRESETS, build_default_smiley_graph, build_preset_graph
 
 
 def _synthetic_smiley() -> np.ndarray:
@@ -236,6 +236,7 @@ def test_cognitive_rings_ray_sampler_node() -> None:
 
 def test_tiny_cnn_train_onnx_export_benchmark_and_vision_node(tmp_path) -> None:
     import torch
+
     from rcj_sim.dataset.cnn_trainer import TinySmileyCNN, benchmark_onnx_on_arrays, export_tiny_cnn_onnx
 
     torch.manual_seed(0)
@@ -295,8 +296,9 @@ def test_tiny_cnn_train_onnx_export_benchmark_and_vision_node(tmp_path) -> None:
 
 def test_preset8_topo_order_runs_onnx_before_cognitive_rings(tmp_path) -> None:
     import torch
-    from rcj_sim.dataset.cnn_trainer import TinySmileyCNN, export_tiny_cnn_onnx
+
     from rcj_sim.core.maze_schema import VictimSpec
+    from rcj_sim.dataset.cnn_trainer import TinySmileyCNN, export_tiny_cnn_onnx
     from rcj_sim.render.textures import generate_victim_pbr
     from rcj_sim.vision.presets import build_preset_graph
 
@@ -330,6 +332,7 @@ def test_preset8_topo_order_runs_onnx_before_cognitive_rings(tmp_path) -> None:
 
 def test_cpp_export_full_cognitive_and_cm5_streamer_present():
     from pathlib import Path
+
     from rcj_sim.vision.cpp_export import export_graph_to_cpp
 
     g = build_preset_graph(8)
@@ -368,13 +371,14 @@ def test_resnet_tiny_cnn_64x64_otsu_export_and_batch_infer(tmp_path):
 
 def test_audit_regressions_cognitive_64x64_cpp_and_live_api(tmp_path):
     import json as _json
-    import urllib.request
-    import urllib.error
-    from rcj_sim.dataset.synth_2d import generate_fast_2d_dataset
-    from rcj_sim.core.live_api import LiveRunServer
     from pathlib import Path
+    import urllib.error
+    import urllib.request
+
+    from rcj_sim.core.live_api import LiveRunServer
     from rcj_sim.core.maze_generator import maze_data_to_rcjmaze_2027
     from rcj_sim.core.maze_schema import load_maze
+    from rcj_sim.dataset.synth_2d import generate_fast_2d_dataset
     from rcj_sim.vision.cpp_export import export_graph_to_cpp
     from rcj_sim.vision.graph import VisionGraph
     from rcj_sim.vision.presets import build_preset_graph

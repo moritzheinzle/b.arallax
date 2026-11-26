@@ -8,15 +8,15 @@ evaluation. That keeps the asyncio loop and the engine thread free of graph work
 
 from __future__ import annotations
 
+from collections.abc import Callable
 import copy
+from dataclasses import dataclass, field
 import json
 import logging
 import os
+from pathlib import Path
 import threading
 import time
-from collections.abc import Callable
-from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any
 
 from ..vision.graph import VisionGraph

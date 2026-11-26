@@ -2,15 +2,16 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 import json
 import math
-import time
-from collections.abc import Callable
 from pathlib import Path
+import time
 from types import SimpleNamespace
 
-import pytest
 from fastapi.testclient import TestClient
+import pytest
+from test_server_streams import WsProbe, decode, ws_session  # noqa: F401  (decode used by detection test)
 
 from rcj_sim.core.sim_tick import CamDetection, DetectionResult, detection_wall_ok, signal_step
 from rcj_sim.render.shaders import MAX_OVERHEAD_LIGHTS
@@ -18,7 +19,6 @@ from rcj_sim.server.app import create_app
 from rcj_sim.server.engine import Engine
 from rcj_sim.server.paths import PathNotAllowed, resolve_allowed
 from rcj_sim.server.settings import AppSettings, SettingsStore
-from test_server_streams import WsProbe, decode, ws_session  # noqa: F401  (decode used by detection test)
 
 
 def wait_for(pred: Callable[[], bool], timeout: float = 5.0, step: float = 0.02) -> bool:

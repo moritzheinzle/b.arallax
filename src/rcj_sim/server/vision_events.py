@@ -9,7 +9,7 @@ import math
 from pathlib import Path
 import threading
 import time
-from typing import Any, Literal
+from typing import Any
 
 import cv2
 import numpy as np
@@ -24,6 +24,7 @@ from .schemas.vision_events import (
     VisionExportResult,
     VisionPoseDto,
 )
+
 
 def _victim_label(v: Any) -> str:
     if getattr(v, "type", "") == "smiley":

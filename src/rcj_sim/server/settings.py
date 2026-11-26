@@ -11,17 +11,15 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 import copy
 import json
 import logging
 import os
+from pathlib import Path
 import threading
 import time
-from collections.abc import Callable
-from pathlib import Path
-from typing import Any
-
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
@@ -31,7 +29,6 @@ from ..hardware.robot_config import (
     validate_remote_dir,
     validate_ssh_user,
 )
-
 from .schemas.arena import (
     DriveSettings,
     LensSettings,

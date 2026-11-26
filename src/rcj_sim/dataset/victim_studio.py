@@ -7,8 +7,8 @@ GL work: engine/main thread only.
 
 from __future__ import annotations
 
-import random
 from dataclasses import dataclass, field
+import random
 from typing import Any
 
 import numpy as np

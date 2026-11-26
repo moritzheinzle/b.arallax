@@ -13,12 +13,11 @@ from pathlib import Path
 import shutil
 import tempfile
 import time
-import warnings
 from typing import Any, Callable
+import warnings
 
 import cv2
 import numpy as np
-
 
 # ---------------------------------------------------------------------------
 # Lazy PyTorch model definitions & registry

@@ -6,16 +6,16 @@ Everything else talks to it through :meth:`Engine.call` (futures) or :class:`Inp
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from concurrent.futures import Future
+from dataclasses import dataclass, field
 import logging
 import math
+from pathlib import Path
 import queue
 import sys
 import threading
 import time
-from collections.abc import Callable
-from concurrent.futures import Future
-from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any, TypeVar
 
 import moderngl
@@ -28,8 +28,8 @@ from .arena_streams import ARENA_SPECS, STREAM_CAM_L, STREAM_CAM_R, STREAM_MAIN,
 from .data_streams import DATA_SPECS, DataStreams
 from .detection import DetectionService
 from .evolve_service import EvolveService
-from .robot_service import ROBOT_SPECS
 from .jobs import GL_BUDGET_IDLE_S, GL_BUDGET_INTERACTIVE_S, JobManager
+from .robot_service import ROBOT_SPECS
 from .streams import StreamHub
 from .topics import TopicBus
 from .vision_streams import VisionStreams

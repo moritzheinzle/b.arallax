@@ -14,8 +14,8 @@ Everything that takes the tab lock, the disk or a graph conversion runs on the s
 from __future__ import annotations
 
 import asyncio
-import copy
 from collections.abc import Callable, Iterable
+import copy
 from pathlib import Path
 from typing import TypeVar
 
@@ -39,6 +39,7 @@ from .evolve_job import EvolveSession, to_evolution_config
 from .evolve_service import EvolveBusy
 from .jobs import JobInfo, JobSpec
 from .paths import PathNotAllowed, resolve_allowed
+from .schemas.common import DeleteResult
 from .schemas.evolve import (
     BenchmarkBuild,
     BenchmarkInfo,
@@ -59,7 +60,6 @@ from .schemas.evolve import (
     SaveCandidateBody,
     ToVisionBody,
 )
-from .schemas.common import DeleteResult
 from .schemas.vision import PresetSaved, TabDetail
 from .vision_api import PIPELINES_DIR, _clean_name
 from .vision_tabs import KIND_TO_MODE, MAX_TABS, StaleRevision, TabNotFound, VisionTabs

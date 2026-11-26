@@ -7,28 +7,29 @@ The host always comes from ``robot.connection`` in the settings, never from a re
 
 from __future__ import annotations
 
+from collections.abc import Callable
 import logging
+from pathlib import Path
 import subprocess
 import tempfile
 import threading
 import time
-from collections.abc import Callable
-from pathlib import Path
 from typing import Any
 
-from ..hardware.cm5_transport import PersistentHttpClient, resolve_ssh_host
+from ..hardware.cm5_transport import PersistentHttpClient, resolve_ssh_host, scp_stream
 from ..hardware.robot_config import InvalidRobotConfig, LinkConfig, validate_host
 from ..hardware.robot_link import EndpointSnapshot, RobotLink
-from ..hardware.cm5_transport import scp_stream
 from ..hardware.streamer import (
     RES_PRESETS,
     SshTransport,
     StreamerOptions,
-    StreamerResult as HwResult,
     refresh_streamer,
     ssh_batch,
     start_streamer,
     stop_streamer,
+)
+from ..hardware.streamer import (
+    StreamerResult as HwResult,
 )
 from .schemas.robot import (
     CalibLink,

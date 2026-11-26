@@ -12,15 +12,26 @@ import cv2
 import numpy as np
 
 from ..render.fisheye_rig import DualFisheyeRig, FisheyeParams
-from .victim_mapper import victim_along_world
-from .maze_schema import MazeData, VictimSpec
-from ..render.mesh_builder import WallAABB, build_alu_posts_mesh, build_floor_meshes, build_victim_mesh, build_walls_mesh
+from ..render.mesh_builder import (
+    WallAABB,
+    build_alu_posts_mesh,
+    build_floor_meshes,
+    build_victim_mesh,
+    build_walls_mesh,
+)
 from ..render.pbr_renderer import LightingSettings, PBRRenderer
-from .robot_controller import RobotController, VictimSignalConfig
-from ..render.textures import generate_alu_extrusion_pbr, generate_floor_tile_pbr, generate_victim_pbr, generate_white_wall_pbr
-from ..vision.presets import VISION_PRESETS, build_preset_graph
-from ..vision.graph import VisionGraph, load_vision_graph
+from ..render.textures import (
+    generate_alu_extrusion_pbr,
+    generate_floor_tile_pbr,
+    generate_victim_pbr,
+    generate_white_wall_pbr,
+)
 from ..vision.gl_interop import read_gl_texture_bgr
+from ..vision.graph import VisionGraph, load_vision_graph
+from ..vision.presets import VISION_PRESETS, build_preset_graph
+from .maze_schema import MazeData, VictimSpec
+from .robot_controller import RobotController, VictimSignalConfig
+from .victim_mapper import victim_along_world
 
 
 @dataclass

@@ -7,13 +7,19 @@ from pathlib import Path
 import moderngl
 import pytest
 
-from rcj_sim.core.maze_evaluator import EvalCombo, build_eval_scene, evaluate_combinations, start_eval_session, step_eval_session
-from rcj_sim.vision.presets import build_preset_graph
-from rcj_sim.vision.graph import save_vision_graph
-from rcj_sim.core.maze_evaluator import _expected_sub_label
+from rcj_sim.core.maze_evaluator import (
+    EvalCombo,
+    _expected_sub_label,
+    build_eval_scene,
+    evaluate_combinations,
+    start_eval_session,
+    step_eval_session,
+)
 from rcj_sim.core.maze_schema import VictimSpec, load_maze
-from rcj_sim.render.mesh_builder import build_alu_posts_mesh, build_walls_mesh
 from rcj_sim.core.robot_controller import RobotController
+from rcj_sim.render.mesh_builder import build_alu_posts_mesh, build_walls_mesh
+from rcj_sim.vision.graph import save_vision_graph
+from rcj_sim.vision.presets import build_preset_graph
 
 
 def test_robot_tof_mapping_and_stats() -> None:

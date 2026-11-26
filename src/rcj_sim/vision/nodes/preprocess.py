@@ -5,8 +5,16 @@ from __future__ import annotations
 import cv2
 import numpy as np
 
-from ..registry import bool_param, enum_param, float_param, int_param, str_param
-from ..registry import CppEmitContext, EvalContext, VisionNode, register_node
+from ..registry import (
+    CppEmitContext,
+    EvalContext,
+    VisionNode,
+    bool_param,
+    enum_param,
+    float_param,
+    int_param,
+    register_node,
+)
 
 
 def _cpp_clahe(node: VisionNode, ctx: CppEmitContext) -> None:

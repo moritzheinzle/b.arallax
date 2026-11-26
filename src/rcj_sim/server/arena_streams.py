@@ -6,9 +6,9 @@ was requested OR its signature changed), see docs/WEB_MIGRATION_PLAN.md section 
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 import math
 import time
-from dataclasses import dataclass
 from typing import Any
 
 import cv2

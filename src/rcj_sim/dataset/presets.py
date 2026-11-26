@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import time
 from pathlib import Path
+import time
 from typing import Any
 
 from ..vision.graph import VisionGraph, load_vision_graph

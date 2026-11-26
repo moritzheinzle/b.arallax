@@ -3,14 +3,14 @@ streams and the streamer actions. HTTP goes to fake CM5s on 127.0.0.1, SSH to an
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 import subprocess
 import threading
 import time
-from contextlib import contextmanager
 
-import pytest
 from fake_cm5 import FakeCM5, SilentServer, closed_port, make_board_jpeg
 from fastapi.testclient import TestClient
+import pytest
 from test_server_streams import WsProbe
 
 from rcj_sim.server.app import create_app

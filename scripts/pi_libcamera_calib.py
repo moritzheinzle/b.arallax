@@ -11,17 +11,17 @@ from __future__ import annotations
 
 import argparse
 import hmac
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import math
 import os
+from pathlib import Path
 import shutil
 import subprocess
 import threading
 import time
-import zlib
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 from typing import Any
+import zlib
 
 try:
     import cv2  # type: ignore[import-not-found]

@@ -8,8 +8,18 @@ from typing import Any
 import cv2
 import numpy as np
 
-from ..registry import bool_param, enum_param, float_param, int_param, str_param
-from ..registry import CppEmitContext, EvalContext, VisionNode, ensure_bgr, ensure_gray, register_node
+from ..registry import (
+    CppEmitContext,
+    EvalContext,
+    VisionNode,
+    bool_param,
+    ensure_bgr,
+    ensure_gray,
+    enum_param,
+    float_param,
+    int_param,
+    register_node,
+)
 
 
 def _cpp_find_contours(node: VisionNode, ctx: CppEmitContext) -> None:
@@ -115,15 +125,15 @@ def _cpp_ellipse_filter(node: VisionNode, ctx: CppEmitContext) -> None:
         f"    std::vector<std::vector<cv::Point>> {outs[1]};",
         f"    cv::Mat {outs[2]} = cv::Mat::zeros({outs[0]}.size(), CV_8UC1);",
         f"    for (const auto& c : {cv_in}) {{",
-        f"        if (c.size() < 5) continue;",
+        "        if (c.size() < 5) continue;",
         f"        double area = cv::contourArea(c); if (area < {min_a:.1f} || area > {max_a:.1f}) continue;",
-        f"        double perim = cv::arcLength(c, true); if (perim <= 1e-3) continue;",
+        "        double perim = cv::arcLength(c, true); if (perim <= 1e-3) continue;",
         f"        double circ = 4.0 * M_PI * area / (perim * perim); if (circ < {min_circ:.3f}) continue;",
         f"        std::vector<cv::Point> hull_{nid}; cv::convexHull(c, hull_{nid}); double ha_{nid} = cv::contourArea(hull_{nid});",
         f"        if (ha_{nid} <= 1e-3 || (area / ha_{nid}) < {min_sol:.3f}) continue;",
-        f"        cv::RotatedRect el; try {{ el = cv::fitEllipse(c); }} catch (const cv::Exception&) {{ continue; }} float mn = std::min(el.size.width, el.size.height), mx = std::max(el.size.width, el.size.height);",
+        "        cv::RotatedRect el; try { el = cv::fitEllipse(c); } catch (const cv::Exception&) { continue; } float mn = std::min(el.size.width, el.size.height), mx = std::max(el.size.width, el.size.height);",
         f"        if (mx <= 1.0f || (mn / mx) < {min_asp:.3f} || (mn / mx) > {max_asp:.3f}) continue;",
-        f"        double ell_a = M_PI * (el.size.width * 0.5) * (el.size.height * 0.5);",
+        "        double ell_a = M_PI * (el.size.width * 0.5) * (el.size.height * 0.5);",
         f"        double ell_f = ell_a > 1e-3 ? (area / ell_a) : 0.0; if (ell_f < {min_ef:.3f} || ell_f > {max_ef:.3f}) continue;",
     ])
     if min_c > 0.0:
@@ -271,10 +281,10 @@ def _cpp_hough_circles(node: VisionNode, ctx: CppEmitContext) -> None:
         f"    std::vector<cv::Vec3f> circs_{nid};",
         f"    cv::HoughCircles(ensure_gray({iv}), circs_{nid}, cv::HOUGH_GRADIENT, {dp:.2f}, {min_dist}, {p1:.1f}, {p2:.1f}, {min_r}, {max_r});",
         f"    for (const auto& cf : circs_{nid}) {{",
-        f"        cv::Point ctr(std::lround(cf[0]), std::lround(cf[1])); int rad = std::lround(cf[2]);",
+        "        cv::Point ctr(std::lround(cf[0]), std::lround(cf[1])); int rad = std::lround(cf[2]);",
         f"        cv::circle({outs[0]}, ctr, rad, cv::Scalar(60, 255, 110), 2);",
         f"        cv::circle({outs[0]}, ctr, 2, cv::Scalar(40, 80, 255), -1);",
-        f"    }}",
+        "    }",
     ])
 
 
@@ -376,19 +386,19 @@ def _cpp_symmetry_score(node: VisionNode, ctx: CppEmitContext) -> None:
         f"    cv::Mat gsrc_{nid} = ensure_gray(src_bgr);",
         f"    std::vector<std::vector<cv::Point>> {outs[1]};",
         f"    for (const auto& c : {cv_in}) {{",
-        f"        if (c.size() < 5) continue;",
+        "        if (c.size() < 5) continue;",
         f"        double area = cv::contourArea(c); if (area < {min_a:.1f} || area > {max_a:.1f}) continue;",
-        f"        double perim = cv::arcLength(c, true); double circ = perim > 1e-3 ? (4.0 * M_PI * area / (perim * perim)) : 0.0;",
+        "        double perim = cv::arcLength(c, true); double circ = perim > 1e-3 ? (4.0 * M_PI * area / (perim * perim)) : 0.0;",
         f"        if (circ < {min_circ:.3f}) continue;",
-        f"        cv::RotatedRect el; try {{ el = cv::fitEllipse(c); }} catch (const cv::Exception&) {{ continue; }} float mn = std::min(el.size.width, el.size.height), mx = std::max(el.size.width, el.size.height);",
+        "        cv::RotatedRect el; try { el = cv::fitEllipse(c); } catch (const cv::Exception&) { continue; } float mn = std::min(el.size.width, el.size.height), mx = std::max(el.size.width, el.size.height);",
         f"        if (mn <= 2.0f || mx <= 2.0f || (mn / mx) < {min_asp:.3f}) continue;",
         f"        cv::Rect br = cv::boundingRect(c) & cv::Rect(0, 0, gsrc_{nid}.cols, gsrc_{nid}.rows);",
-        f"        if (br.width <= 0 || br.height <= 0) continue;",
+        "        if (br.width <= 0 || br.height <= 0) continue;",
         f"        cv::Scalar ms_{nid}, ss_{nid}; cv::meanStdDev(gsrc_{nid}(br), ms_{nid}, ss_{nid});",
         f"        if (ss_{nid}[0] < {min_c:.2f}) continue;",
         f"        {outs[1]}.push_back(c);",
         f"        cv::ellipse({outs[0]}, el, cv::Scalar(60, 255, 110), 2);",
-        f"    }}",
+        "    }",
     ])
 
 

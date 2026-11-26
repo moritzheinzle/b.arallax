@@ -9,11 +9,11 @@ the engine thread. After the swap ``maze.changed`` is published on the ``events`
 
 from __future__ import annotations
 
-import json
-import time
 from collections.abc import Callable
 from concurrent.futures import TimeoutError as FutureTimeout
+import json
 from pathlib import Path
+import time
 from typing import Any, TypeVar
 
 from fastapi import FastAPI, HTTPException

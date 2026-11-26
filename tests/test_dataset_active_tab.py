@@ -4,14 +4,14 @@ from __future__ import annotations
 
 from typing import Any
 
+from fastapi.testclient import TestClient
 import numpy as np
 import pytest
-from fastapi.testclient import TestClient
+from test_dataset_jobs_explorer import PBR, client, root_of, run_job, wait_for  # noqa: F401
 
 from rcj_sim.dataset import exporter_3d
 from rcj_sim.server.eval_job import graph_hash
 from rcj_sim.vision.graph import VisionGraph
-from test_dataset_jobs_explorer import PBR, client, root_of, run_job, wait_for  # noqa: F401
 
 BODY = {**PBR, "roi_mode": "vision", "roi_script": "active", "samples": 3, "out_dir": "datasets/act"}
 PRESET = "preset:Smiley Adaptive + Ellipse"

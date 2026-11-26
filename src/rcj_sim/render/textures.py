@@ -1,15 +1,18 @@
 """Procedural PBR material textures, 4K disk/memory cache, and 2027 RCJ victim card generators."""
 
 from __future__ import annotations
+
 from dataclasses import dataclass
 import hashlib
 import os
-import threading
 from pathlib import Path
+import threading
 from typing import Any, Callable
+
 import numpy as np
 import OpenEXR
 from PIL import Image, ImageDraw
+
 from ..core.maze_schema import VictimSpec
 
 _ROOT_DIR = Path(__file__).resolve().parents[3]

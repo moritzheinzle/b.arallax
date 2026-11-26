@@ -2,20 +2,20 @@
 
 from __future__ import annotations
 
-import json
-import time
 from collections.abc import Callable
+import json
 from pathlib import Path
+import time
 
 import cv2
+from fastapi.testclient import TestClient
 import numpy as np
 import pytest
-from fastapi.testclient import TestClient
+from test_server_streams import ws_session
 
 from rcj_sim.dataset import explorer
 from rcj_sim.server.app import create_app
 from rcj_sim.server.engine import Engine
-from test_server_streams import ws_session
 
 
 def wait_for(pred: Callable[[], bool], timeout: float = 90.0, step: float = 0.05) -> bool:

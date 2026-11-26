@@ -10,11 +10,11 @@ from .cm5_transport import (
     ssh_run,
 )
 from .cm5_vision_hub import (
-    CM5VisionState,
     RES_LABELS,
     RES_PRESETS,
-    STREAM_MODES,
     STREAM_MODE_LABELS,
+    STREAM_MODES,
+    CM5VisionState,
     deploy_and_compile_cm5_vision,
     push_cm5_vision_mode,
     refresh_remote_cm5_status,

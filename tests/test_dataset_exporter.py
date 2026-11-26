@@ -1,18 +1,19 @@
 """Tests for batch 32x32 dataset export from the 3D PBR fisheye renderer."""
 
 from __future__ import annotations
+
 import json
 from pathlib import Path
-import glfw
+
 import moderngl
 import numpy as np
 
-from rcj_sim.dataset.exporter_3d import export_32x32_dataset
-from rcj_sim.render.fisheye_rig import DualFisheyeRig, FisheyeParams
 from rcj_sim.core.maze_schema import load_maze
-from rcj_sim.render.pbr_renderer import LightingSettings, PBRRenderer
 from rcj_sim.core.robot_controller import RobotController
+from rcj_sim.dataset.exporter_3d import export_32x32_dataset
 from rcj_sim.dataset.variance import LightingVarianceConfig, NoiseVarianceConfig, RobotPoseRangeConfig
+from rcj_sim.render.fisheye_rig import DualFisheyeRig, FisheyeParams
+from rcj_sim.render.pbr_renderer import LightingSettings, PBRRenderer
 from rcj_sim.vision.presets import build_default_smiley_graph
 
 
@@ -158,6 +159,7 @@ def test_curriculum_difficulty_presets_and_seed_reproducibility(tmp_path: Path, 
 
 def test_smiley_contrast_guard_and_skip_even_roi(tmp_path: Path, gl_ctx: moderngl.Context) -> None:
     import random
+
     from rcj_sim.dataset.pose_sampler import _hex_luma, _sample_smiley_style
     from rcj_sim.dataset.variance import SmileyVarianceConfig
     from rcj_sim.vision.graph import VisionGraph
@@ -217,8 +219,8 @@ def test_smiley_rotation_reflected_in_pbr_texture() -> None:
 
 
 def test_unknown_invalid_geometry_and_group_unknown_export(tmp_path: Path, gl_ctx: moderngl.Context) -> None:
-    from rcj_sim.dataset.pose_sampler import SYNTH_FAKE_SUBTYPES
     from rcj_sim.core.maze_schema import SmileyStyle, VictimSpec
+    from rcj_sim.dataset.pose_sampler import SYNTH_FAKE_SUBTYPES
     from rcj_sim.render.textures import generate_victim_pbr
 
     for sub in ("fake_noise", "fake_rect_grid", "fake_multi_dots", "fake_ring_noise", "fake_letter_A", "fake_letter_X"):
@@ -260,6 +262,7 @@ def test_unknown_invalid_geometry_and_group_unknown_export(tmp_path: Path, gl_ct
 
 def test_generate_grayscale_fakes_into_dataset(tmp_path: Path) -> None:
     import cv2
+
     from rcj_sim.dataset.synth_2d import generate_grayscale_fakes_into_dataset
 
     ds32 = tmp_path / "fakes32"
@@ -283,6 +286,7 @@ def test_generate_grayscale_fakes_into_dataset(tmp_path: Path) -> None:
 
 def test_generate_fast_2d_dataset_and_append(tmp_path: Path) -> None:
     import cv2
+
     from rcj_sim.dataset.synth_2d import generate_fast_2d_dataset
     from rcj_sim.dataset.variance import SmileyVarianceConfig
 
@@ -322,6 +326,7 @@ def test_generate_fast_2d_dataset_and_append(tmp_path: Path) -> None:
 
 def test_5class_cognitive_targets_own_label_and_white_exterior(tmp_path: Path) -> None:
     import cv2
+
     from rcj_sim.dataset.synth_2d import generate_fast_2d_dataset
 
     out_dir = tmp_path / "fast5cls"
