@@ -70,8 +70,11 @@ test('a failed runs request reads as unavailable, never as "no runs yet"', async
 
 test('palette lists pipeline commands and navigates', async ({ page }) => {
   await page.goto(u('/arena'))
+  await expect(page.getByRole('button', { name: /Search commands/ })).toBeVisible()
   await page.keyboard.press('Control+k')
-  await page.getByRole('combobox').fill('pipeline')
+  const search = page.getByRole('combobox')
+  await expect(search).toBeVisible()
+  await search.fill('pipeline')
   await expect(page.getByRole('option', { name: /Pipeline: Deploy \(no runs yet\)/ })).toBeVisible()
   await page.getByRole('option', { name: /Pipeline: Eval/ }).click()
   await expect(page).toHaveURL(/\/train\/tester/)
