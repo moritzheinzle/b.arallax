@@ -6,7 +6,9 @@ import argparse
 import json
 import os
 from pathlib import Path
+import shutil
 import socket
+import subprocess
 import sys
 import threading
 import webbrowser
@@ -65,8 +67,57 @@ def build_parser() -> argparse.ArgumentParser:
         default=_env_flag("RCJ_NO_BROWSER"),
         help="do not open the web app in a browser after the server is ready (env: RCJ_NO_BROWSER)",
     )
+    p.add_argument(
+        "--build",
+        action="store_true",
+        help="force rebuilding the web UI before starting the server",
+    )
+    p.add_argument(
+        "--no-build",
+        action="store_true",
+        default=_env_flag("RCJ_NO_BUILD"),
+        help="skip automatic web UI build check on startup (env: RCJ_NO_BUILD)",
+    )
     p.add_argument("--dev", action="store_true", help="enable dev endpoints (demo jobs)")
     return p
+
+
+def _web_build_needed(web_dir: Path) -> bool:
+    dist_index = web_dir / "dist" / "index.html"
+    if not dist_index.is_file():
+        return True
+    dist_mtime = dist_index.stat().st_mtime
+    for name in ("index.html", "package.json", "package-lock.json", "vite.config.ts", "tsconfig.json"):
+        p = web_dir / name
+        if p.is_file() and p.stat().st_mtime > dist_mtime:
+            return True
+    src_dir = web_dir / "src"
+    if src_dir.is_dir():
+        for p in src_dir.rglob("*"):
+            if p.is_file() and p.stat().st_mtime > dist_mtime:
+                return True
+    return False
+
+
+def _ensure_web_built(*, force: bool = False, skip: bool = False, web_dir: Path | None = None) -> None:
+    """Build ``web/dist`` automatically in a repo checkout when missing or stale."""
+    if skip:
+        return
+    wdir = web_dir if web_dir is not None else ROOT_DIR / "web"
+    if not (wdir / "package.json").is_file():
+        return
+    if not force and not _web_build_needed(wdir):
+        return
+    npm = shutil.which("npm")
+    if npm is None:
+        if force:
+            raise RuntimeError("npm is not on PATH; cannot build web UI")
+        return
+    if not (wdir / "node_modules").is_dir():
+        print("Installing web dependencies (npm ci)...", flush=True)
+        subprocess.run([npm, "--prefix", str(wdir), "ci"], check=True)
+    print("Building web UI (npm run build)...", flush=True)
+    subprocess.run([npm, "--prefix", str(wdir), "run", "build"], check=True)
 
 
 def last_maze(state_dir: Path) -> Path:
@@ -118,6 +169,8 @@ def main(argv: list[str] | None = None) -> None:
     import uvicorn
 
     from .app import create_app
+
+    _ensure_web_built(force=args.build, skip=args.no_build)
 
     if not (WEB_DIST / "index.html").is_file():
         print(
