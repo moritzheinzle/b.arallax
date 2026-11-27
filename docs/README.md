@@ -27,7 +27,7 @@ FastAPI + uvicorn (src/rcj_sim/server/)
 | `src/rcj_sim/vision/` | Node-graph OpenCV/ONNX pipeline (`graph.py`, `registry.py`, `nodes/*`, `presets.py`), C++20 `pipeline.hpp` exporter (`cpp_export.py`) for `cm5/rcj_vision_stream.cpp` |
 | `src/rcj_sim/evolution/` | Pluggable ask/tell ROI-pipeline evolution backends (CGP+NSGA-II, random baseline) |
 | `src/rcj_sim/dataset/` | Synthetic 2D (`synth_2d`) and 3D PBR (`exporter_3d`, `studio_scene`) dataset generation, `explorer`, `cnn_trainer` (PyTorch → ONNX) |
-| `src/rcj_sim/hardware/` | CM5 SSH + HTTP clients (`cm5_vision_hub`, `pi_calib_hub`, `robot_link`, `cm5_transport`, `deploy`) |
+| `src/rcj_sim/hardware/` | CM5 SSH + HTTP clients (`robot_link`, `cm5_transport`, `deploy`, `calibration`) |
 | `web/` | React 19 + TypeScript + Vite SPA (`app/`, `ds/`, `features/<section>/`, `lib/`, `ws/`, `api/`) + Playwright `e2e/` |
 | `cm5/` & `scripts/` | On-robot C++20 streamer (`rcj_vision_stream.cpp`), Pi calibration service (`pi_libcamera_calib.py`), `deploy.sh`, and `scripts/perf/` benchmarks |
 

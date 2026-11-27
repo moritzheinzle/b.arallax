@@ -195,28 +195,6 @@ def test_legacy_fisheye_function_matches_new_calibrate(fisheye_set) -> None:
     assert p.fov_deg == pytest.approx(new.fov_deg)
 
 
-def test_legacy_hub_pinhole_path(pinhole_set, tmp_path: Path) -> None:
-    import json
-    import time
-
-    from rcj_sim.hardware.pi_calib_hub import PiCalibState, calibrate_and_apply_pi
-    from rcj_sim.render.fisheye_rig import FisheyeParams
-
-    root = tmp_path / "root"
-    shutil.copytree(pinhole_set[0], root / "assets" / "checkerboards" / "cam0")
-    state = PiCalibState(host="127.0.0.1", model_idx=1, cols=9, rows=6, square_mm=25.0)
-    out = tmp_path / "out" / "calib.json"
-    p = FisheyeParams()
-    calibrate_and_apply_pi(state, p, out, root_dir=root)
-    end = time.time() + 20
-    while time.time() < end and not state.status_msg.startswith(("Applied", "Calib err")):
-        time.sleep(0.05)
-    assert state.status_msg.startswith("Applied"), state.status_msg
-    data = json.loads(out.read_text())
-    assert data["image_size"] == [640, 480] and abs(data["K"][0][0] - 420) < 10 and state.last_rms < 0.6
-    assert p.fov_deg == pytest.approx(data["fov_deg"], abs=1e-3)
-
-
 REAL_BOARDS = Path(__file__).resolve().parents[1] / "assets" / "checkerboards" / "cam0"
 
 
