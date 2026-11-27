@@ -97,7 +97,7 @@ ADAPT_DROP_RATIO = 0.30
 
 
 try:  # optional fast path: libjpeg-turbo through PyTurboJPEG (needs the system libturbojpeg)
-    from turbojpeg import TJPF_BGR, TJPF_RGBA, TJSAMP_444, TurboJPEG
+    from turbojpeg import TJPF_BGR, TJPF_RGBA, TJSAMP_420, TJSAMP_444, TurboJPEG
 
     _TJ_LOCAL = threading.local()
     TurboJPEG()  # probe: raises when the shared library is missing
@@ -117,20 +117,28 @@ def _tj() -> Any:
 
 
 def encode_jpeg(img: np.ndarray, quality: int, fmt: str = FMT_BGR, use_turbo: bool | None = None) -> bytes:
-    """JPEG q``quality`` 4:4:4. ``fmt`` is ``bgr`` (HxWx3) or ``rgba_flip`` (raw GL readback, flipped here)."""
+    """JPEG q``quality``. ``fmt`` is ``bgr`` (HxWx3) or ``rgba_flip`` (raw GL readback, flipped here).
+
+    Uses 4:2:0 subsampling for large viewport frames (>= 1 MP) for high-FPS streaming, and 4:4:4 for smaller
+    camera/vision frames where sharp chroma edges matter.
+    """
     turbo = HAVE_TURBOJPEG if use_turbo is None else (use_turbo and HAVE_TURBOJPEG)
+    high_res = img.shape[0] * img.shape[1] >= 1_000_000
     if fmt == FMT_RGBA_FLIP:
         img = cv2.flip(img, 0)
         if turbo:
-            return _tj().encode(img, quality=int(quality), jpeg_subsample=TJSAMP_444, pixel_format=TJPF_RGBA)
+            subsamp = TJSAMP_420 if high_res else TJSAMP_444
+            return _tj().encode(img, quality=int(quality), jpeg_subsample=subsamp, pixel_format=TJPF_RGBA)
         img = cv2.cvtColor(img, cv2.COLOR_RGBA2BGR)
     elif turbo:
+        subsamp = TJSAMP_420 if high_res else TJSAMP_444
         return _tj().encode(
-            np.ascontiguousarray(img), quality=int(quality), jpeg_subsample=TJSAMP_444, pixel_format=TJPF_BGR
+            np.ascontiguousarray(img), quality=int(quality), jpeg_subsample=subsamp, pixel_format=TJPF_BGR
         )
-    ok, buf = cv2.imencode(
-        ".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, int(quality), cv2.IMWRITE_JPEG_SAMPLING_FACTOR, JPEG_444]
-    )
+    params = [cv2.IMWRITE_JPEG_QUALITY, int(quality)]
+    if not high_res:
+        params.extend([cv2.IMWRITE_JPEG_SAMPLING_FACTOR, JPEG_444])
+    ok, buf = cv2.imencode(".jpg", img, params)
     if not ok:
         raise RuntimeError("cv2.imencode failed")
     return buf.tobytes()

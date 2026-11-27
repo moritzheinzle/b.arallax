@@ -347,6 +347,7 @@ class PBRRenderer:
         self._last_led_pose_bytes: bytes | None = None
         self._last_light_vp_uploaded: bytes | None = None
         self._last_led_vp_uploaded: bytes | None = None
+        self._last_scene_state: dict[int, tuple] = {}
         self._shadow_cache_epoch: int = 0
         self._last_overhead_shadow_key: tuple | None = None
 
@@ -880,28 +881,45 @@ class PBRRenderer:
         self.led_shadow_tex[1].use(location=5)
         self.maze_grid_tex.use(location=6)
 
-        for prog in (self.pbr_prog, self.pbr_inst_prog):
+        progs = (self.pbr_prog, self.pbr_inst_prog) if self.instanced_static_items else (self.pbr_prog,)
+        scene_state = (
+            taps_i,
+            self._maze_dims,
+            self._maze_tile_size,
+            self._maze_wall_h,
+            bool(flags.rt_reflections),
+            bool(flags.rt_soft_shadows_gi),
+            bool(flags.material_detail),
+            bool(hdr_output),
+        )
+        for prog in progs:
             prog["u_vp"].write(vp_bytes)
             prog["u_cam_pos"].value = cam_tuple
-            prog["u_shadow_taps"].value = taps_i
-            if "u_maze_dims" in prog:
-                prog["u_maze_dims"].value = self._maze_dims
-                prog["u_maze_tile_size"].value = self._maze_tile_size
-                prog["u_maze_wall_h"].value = self._maze_wall_h
-                prog["u_rt_reflections"].value = 1 if flags.rt_reflections else 0
-                prog["u_rt_soft_shadows_gi"].value = 1 if flags.rt_soft_shadows_gi else 0
-                prog["u_material_detail"].value = 1 if flags.material_detail else 0
-                prog["u_hdr_mode"].value = 1 if hdr_output else 0
+            pid = id(prog)
+            if self._last_scene_state.get(pid) != scene_state:
+                self._last_scene_state[pid] = scene_state
+                prog["u_shadow_taps"].value = taps_i
+                if "u_maze_dims" in prog:
+                    prog["u_maze_dims"].value = self._maze_dims
+                    prog["u_maze_tile_size"].value = self._maze_tile_size
+                    prog["u_maze_wall_h"].value = self._maze_wall_h
+                    prog["u_rt_reflections"].value = 1 if flags.rt_reflections else 0
+                    prog["u_rt_soft_shadows_gi"].value = 1 if flags.rt_soft_shadows_gi else 0
+                    prog["u_material_detail"].value = 1 if flags.material_detail else 0
+                    prog["u_hdr_mode"].value = 1 if hdr_output else 0
 
         p = self.pbr_prog
+        last_mat = None
 
         for item in self.static_items:
             p["u_model"].write(item.model_bytes)
             p["u_normal_mat"].write(item.normal_mat_bytes)
-            p["u_metallic"].value = float(item.material.metallic)
-            item.material.albedo.use(location=0)
-            item.material.roughness.use(location=1)
-            item.material.normal.use(location=2)
+            if item.material is not last_mat:
+                last_mat = item.material
+                p["u_metallic"].value = float(last_mat.metallic)
+                last_mat.albedo.use(location=0)
+                last_mat.roughness.use(location=1)
+                last_mat.normal.use(location=2)
             item.vao.render()
 
         if include_robot and self.robot_items:
