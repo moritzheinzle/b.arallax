@@ -82,18 +82,21 @@ class CM5VisionState:
 
 
 def _run_bg(state: CM5VisionState, label: str, fn) -> None:
-    if state.busy:
-        return
-    state.busy = True
-    state.status_msg = label
+    with state._lock:
+        if state.busy:
+            return
+        state.busy = True
+        state.status_msg = label
 
     def _worker() -> None:
         try:
             fn()
         except Exception as exc:
-            state.status_msg = f"Error: {exc}"
+            with state._lock:
+                state.status_msg = f"Error: {exc}"
         finally:
-            state.busy = False
+            with state._lock:
+                state.busy = False
 
     threading.Thread(target=_worker, daemon=True).start()
 
@@ -101,7 +104,8 @@ def _run_bg(state: CM5VisionState, label: str, fn) -> None:
 def deploy_and_compile_cm5_vision(state: CM5VisionState, graph: VisionGraph, root_dir: Path) -> None:
     def _task() -> None:
         msg = deploy_vision_cpp_to_cm5(graph, root_dir, host=state.host, remote_dir=state.remote_dir)
-        state.status_msg = msg
+        with state._lock:
+            state.status_msg = msg
 
     _run_bg(state, f"Deploying & compiling C++ pipeline on {state.host}...", _task)
 
@@ -124,8 +128,10 @@ def start_remote_cm5_vision(state: CM5VisionState) -> None:
         )
         res = ssh_run(state.host, cmd, timeout=15)
         out = (res.stdout or res.stderr).strip()
-        state.remote_running = any(tok.isdigit() for tok in out.split())
-        state.status_msg = f"Started rcj_vision_stream (PID {out})." if state.remote_running else f"Start failed: {out}"
+        running = any(tok.isdigit() for tok in out.split())
+        with state._lock:
+            state.remote_running = running
+            state.status_msg = f"Started rcj_vision_stream (PID {out})." if running else f"Start failed: {out}"
 
     _run_bg(state, f"Starting rcj_vision_stream ({mode}) on {state.host}...", _task)
 
@@ -133,12 +139,13 @@ def start_remote_cm5_vision(state: CM5VisionState) -> None:
 def stop_remote_cm5_vision(state: CM5VisionState) -> None:
     def _task() -> None:
         res = ssh_run(state.host, "killall rcj_vision_stream 2>/dev/null || true", timeout=10)
-        if res.returncode == 0:
-            state.remote_running = False
-            state.connected = False
-            state.status_msg = "Stopped rcj_vision_stream on CM5."
-        else:
-            state.status_msg = f"Stop err: {res.stderr.strip()}"
+        with state._lock:
+            if res.returncode == 0:
+                state.remote_running = False
+                state.connected = False
+                state.status_msg = "Stopped rcj_vision_stream on CM5."
+            else:
+                state.status_msg = f"Stop err: {res.stderr.strip()}"
 
     _run_bg(state, f"Stopping rcj_vision_stream on {state.host}...", _task)
 
@@ -155,9 +162,12 @@ def refresh_remote_cm5_status(state: CM5VisionState) -> None:
         txt = res.stdout.strip()
         parts = txt.split("--- LOG ---", 1)
         proc_part = parts[0].strip()
-        state.remote_running = "__NOT_RUNNING__" not in proc_part and any(t.isdigit() for t in proc_part.split())
-        state.remote_log = parts[1].strip() if len(parts) > 1 else ""
-        state.status_msg = "Process running on CM5." if state.remote_running else "Process not running on CM5."
+        running = "__NOT_RUNNING__" not in proc_part and any(t.isdigit() for t in proc_part.split())
+        log = parts[1].strip() if len(parts) > 1 else ""
+        with state._lock:
+            state.remote_running = running
+            state.remote_log = log
+            state.status_msg = "Process running on CM5." if running else "Process not running on CM5."
 
     _run_bg(state, f"Checking process & log on {state.host}...", _task)
 

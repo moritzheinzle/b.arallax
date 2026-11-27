@@ -192,11 +192,20 @@ def clear_pi_frames(state: PiCalibState, root_dir: Path | None = None) -> None:
     state.status_msg = f"Cleared {removed} frames."
 
 
+def _copy_fisheye_params(src: FisheyeParams, dst: FisheyeParams) -> None:
+    from dataclasses import fields
+
+    for f in fields(FisheyeParams):
+        setattr(dst, f.name, getattr(src, f.name))
+
+
 def calibrate_and_apply_pi(
     state: PiCalibState,
     fisheye: FisheyeParams,
     save_json_path: Path,
     root_dir: Path | None = None,
+    *,
+    on_apply=None,
 ) -> None:
     """Calibrate locally from saved Pi frames and apply to FisheyeParams."""
     base = root_dir if root_dir is not None else Path.cwd()
@@ -205,19 +214,20 @@ def calibrate_and_apply_pi(
     def _worker() -> None:
         try:
             state.status_msg = "Calibrating..."
+            staging = FisheyeParams()
+            _copy_fisheye_params(fisheye, staging)
             if state.model_idx == 0:
                 res = calibrate_fisheye_from_checkerboards(
                     bdir,
                     int(state.cols),
                     int(state.rows),
                     float(state.square_mm) * 0.001,
-                    fisheye,
+                    staging,
                 )
                 # the file is written for the size the images really have (the old code used the configured stream size)
                 w, h = int(res.get("width", 0)) or state.resolution[0], int(res.get("height", 0)) or state.resolution[1]
-                fisheye.save_calibration_json(save_json_path, w, h)
-                state.last_rms = float(res["rms"])
-                state.last_fov = float(fisheye.fov_deg)
+                staging.save_calibration_json(save_json_path, w, h)
+                rms = float(res["rms"])
             else:
                 cal = calibrate(
                     bdir, Board(int(state.cols), int(state.rows), float(state.square_mm)), "pinhole", max_rms_px=None, sanity=False
@@ -231,9 +241,14 @@ def calibrate_and_apply_pi(
                 }
                 save_json_path.parent.mkdir(parents=True, exist_ok=True)
                 save_json_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-                fisheye.load_calibration_json(save_json_path)
-                state.last_rms = float(cal.rms_px)
-                state.last_fov = float(fisheye.fov_deg)
+                staging.load_calibration_json(save_json_path)
+                rms = float(cal.rms_px)
+            if on_apply is not None:
+                on_apply(staging)
+            else:
+                _copy_fisheye_params(staging, fisheye)
+            state.last_rms = rms
+            state.last_fov = float(staging.fov_deg)
             state.status_msg = (
                 f"Applied! RMS={state.last_rms:.3f} px, FOV={state.last_fov:.1f} deg -> {save_json_path}"
             )
