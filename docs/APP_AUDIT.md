@@ -13,7 +13,6 @@ test covers it.
 |---|---|---|
 | Large modules | `vision/genetic_evolver.py` (1,880 LOC), `core/robot_controller.py` (1,262), `render/pbr_renderer.py` (1,086), `core/maze_evaluator.py` (998), `core/maze_generator.py` (944) | Maintainability only; no behaviour bug attached |
 | GL / e2e / perf only run locally | `.github/workflows/ci.yml` | CI runs web checks and non-GL Python tests; full `pytest`, Playwright and perf need a GPU |
-| CNN export relies on the legacy TorchScript ONNX exporter | `src/rcj_sim/dataset/cnn_trainer.py` (`export_tiny_cnn_onnx`) | The dynamo exporter's models fail to load in `cv2.dnn` (Gemm shape error, torch 2.15 / OpenCV 5.1), so `dynamo=False` stays and its deprecation warning is muted for that call. Before torch removes it: pin torch, or post-process the graph. `tests/test_onnx_export_compat.py` guards cv2 loading |
 | Maze checkpoint has no separate marker | `WEB_PARITY.md` G8 | Needs a rules decision and an asset format change |
 
 ### Performance items not re-measured
@@ -62,6 +61,7 @@ Startup 4K texture generation (§4.5), redundant PBR uniforms per cubemap pass (
 | §4.4 per-frame GPU readbacks | render on demand with signature gating (`docs/WEB_ARCHITECTURE.md` §5) |
 | §2.1 CM5 hub `busy` / `status_msg` lock | `_run_bg` and task callbacks guard `busy`/`status_msg` with `state._lock` (`hardware/cm5_vision_hub.py`); test |
 | §2.1 Pi calib `FisheyeParams` mutation | Web path (`server/robot_calib.py`) calibrates into a fresh `FisheyeParams` and applies via `engine.call`; `calibrate_and_apply_pi` stages into a local `FisheyeParams` (`hardware/pi_calib_hub.py`) |
+| ONNX export (`dynamo=True`) | `export_tiny_cnn_onnx` uses `dynamo=True` with `dynamic_shapes=({0: torch.export.Dim("batch")},)` (`dataset/cnn_trainer.py`); `tests/test_onnx_export_compat.py` guards `cv2.dnn` loading and zero deprecation warnings |
 
 Everything else in the original audit concerned the removed ImGui UI (`main.py` loop, `ui/`, `vision_ui.py`,
 `file_browser.py`, dataset explorer textures) and no longer applies.
