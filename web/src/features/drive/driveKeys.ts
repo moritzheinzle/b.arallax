@@ -7,6 +7,14 @@ const ARROW_KEYS = new Set(['arrowup', 'arrowdown', 'arrowleft', 'arrowright'])
 const WASD_KEYS = new Set(['w', 'a', 's', 'd'])
 const norm = (e: KeyboardEvent) => e.key.toLowerCase()
 
+const ARROW_WIDGET_SELECTOR =
+  '[role="slider"],[role="grid"],[role="listbox"],[role="menu"],[role="menubar"],[role="tablist"],[role="radiogroup"],[role="combobox"],[role="spinbutton"],[role="tree"]'
+
+function isArrowWidgetTarget(t: EventTarget | null): boolean {
+  const el = t as Element | null
+  return Boolean(el && typeof el.closest === 'function' && el.closest(ARROW_WIDGET_SELECTOR))
+}
+
 /**
  * Global drive mode key handling. Arrow keys always steer in every section without needing a toggle first;
  * plain WASD steers in every section while drive mode is on (and in Arena via section scope). Nothing steers
@@ -27,6 +35,7 @@ export function installDriveKeys(): () => void {
     const isWasd = WASD_KEYS.has(k)
     if (!isArrow && !(isWasd && useDrive.getState().on)) return
     if (isEditableTarget(e.target) || activeScopes().includes('dialog')) return
+    if (isArrow && isArrowWidgetTarget(e.target)) return
     e.preventDefault()
     e.stopImmediatePropagation()
     held.add(k)

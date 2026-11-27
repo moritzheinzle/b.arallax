@@ -71,6 +71,24 @@ describe('drive keys', () => {
     expect(sent).toEqual([{ t: 'input.key', k: 'arrowup', down: true }])
   })
 
+  it('does not steer with arrow keys when an arrow-handling widget has focus', () => {
+    const slider = document.createElement('span')
+    slider.setAttribute('role', 'slider')
+    document.body.append(slider)
+    const e1 = key('keydown', 'ArrowRight', slider)
+    expect(sent).toEqual([])
+    expect(e1.defaultPrevented).toBe(false)
+
+    const grid = document.createElement('div')
+    grid.setAttribute('role', 'grid')
+    const list = document.createElement('div')
+    grid.append(list)
+    document.body.append(grid)
+    const e2 = key('keydown', 'ArrowDown', list)
+    expect(sent).toEqual([])
+    expect(e2.defaultPrevented).toBe(false)
+  })
+
   it('ignores modified keys and other keys', () => {
     useDrive.setState({ on: true })
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'w', ctrlKey: true, bubbles: true }))
