@@ -12,6 +12,7 @@
   <img alt="Python 3.13" src="https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white">
   <img alt="React 19" src="https://img.shields.io/badge/react-19-61DAFB?logo=react&logoColor=black">
   <img alt="C++20" src="https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus&logoColor=white">
+  <img alt="Lizenz MIT" src="https://img.shields.io/badge/lizenz-MIT-blue">
   <img alt="Plattform Linux" src="https://img.shields.io/badge/plattform-linux-10B981">
 </p>
 
@@ -34,7 +35,7 @@
   <img alt="Maze: Labyrinth-Editor mit Regelprüfung" src="docs/img/maze.png" width="900">
 </p>
 
-Architektur und Protokoll: [docs/WEB_ARCHITECTURE.md](docs/WEB_ARCHITECTURE.md). Hinweise für Entwickler und Agenten: [CLAUDE.md](CLAUDE.md), Beitragen: [CONTRIBUTING.md](CONTRIBUTING.md).
+Ausführliche Anleitung (englisch): [docs/USER_GUIDE.md](docs/USER_GUIDE.md). Architektur und Protokoll: [docs/WEB_ARCHITECTURE.md](docs/WEB_ARCHITECTURE.md). Hinweise für Entwickler und Agenten: [CLAUDE.md](CLAUDE.md), Beitragen: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Schnellstart
 
@@ -180,3 +181,9 @@ docs/             # Architektur, Audit, Pläne
 b.arallax setzt die Arbeit aus [robocupJunior-viz](https://github.com/moritzheinzle/robocupJunior-viz) fort (3D-PBR-Simulator, Dual-160°-Fisheye-Rig und OpenCV-Vision-Lab).
 
 Das Repository ist derzeit privat; der Link funktioniert nur mit Zugriff.
+
+---
+
+## 10. Lizenz
+
+MIT, siehe [LICENSE](LICENSE).

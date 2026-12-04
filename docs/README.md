@@ -38,6 +38,7 @@ FastAPI + uvicorn (src/rcj_sim/server/)
 ### Active Reference Docs
 | Document | Purpose |
 |---|---|
+| [USER_GUIDE.md](USER_GUIDE.md) | End-user guide: installation, every section of the app, remote access, troubleshooting |
 | [WEB_ARCHITECTURE.md](WEB_ARCHITECTURE.md) | Process model, WebSocket binary/topic protocol, REST areas, frontend structure, render-on-demand |
 | [EVOLUTION_BACKEND.md](EVOLUTION_BACKEND.md) | Pluggable ask/tell ROI-pipeline evolution architecture (CGP+NSGA-II & baselines) |
 | [APP_AUDIT.md](APP_AUDIT.md) | Current audit status: open items and verified fixes (full 2026-11 audit in `archive/`) |
