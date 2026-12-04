@@ -20,29 +20,44 @@
   <img alt="Arena: robot in a 3D maze with fisheye cameras, ToF sensors and auto-exploration" src="docs/img/arena.png" width="900">
 </p>
 
-**b.arallax** is a Linux simulation and vision platform for the **RoboCupJunior Rescue Maze 2027** rules. The simulator renders the dual 160° fisheye cameras of a Raspberry Pi CM5 robot (PBR lighting, material physics, ToF/PID autonomous navigation). On top of that sits a studio for mazes, datasets, CNN training, vision pipelines (OpenCV/ONNX, C++20 export for the CM5) and the robot connection. Everything runs in the browser.
+**b.arallax** is a simulation and vision/ML toolchain for the **RoboCupJunior Rescue Maze 2027** rules, targeting a Raspberry Pi CM5 robot with dual side-mounted 160° fisheye cameras. It covers the full loop from maze design and synthetic data generation through model training and vision-pipeline development to deployment on the robot.
+
+## Architecture at a glance
+
+b.arallax is a client-server application:
+
+- **Backend (Python 3.13, FastAPI):** a dedicated engine thread owns the OpenGL context (ModernGL, EGL or a hidden GLFW window) and runs the physically based renderer, the robot simulation and the vision pipelines. Long-running work (training, dataset generation, evolution) runs as managed jobs. Clients talk to the backend through a REST API and one multiplexed WebSocket that also carries the binary camera streams.
+- **Frontend (React 19, Vite, TypeScript):** a single-page studio served by the backend, usable from any modern browser on the same or a remote machine.
+- **Robot side (C++20):** vision pipelines are exported as C++ and run in an on-robot streamer on the CM5, deployed and monitored over SSH and HTTP.
+
+See [docs/WEB_ARCHITECTURE.md](docs/WEB_ARCHITECTURE.md) for the protocol and engine/job design.
 
 ## Highlights
 
-- **Realistic cameras:** cubemap rendering with Cook-Torrance PBR, Poisson shadows and LED lighting, projected into a Kannala-Brandt fisheye (160°, 4:3), calibratable with real OpenCV fisheye data.
-- **Autonomous robot:** kinematics, ToF raycasts, PID, frontier-BFS exploration, SLAM map and victim signaling according to the rules, plus evaluation and replay.
-- **Maze editor:** draw, validate against the 2027 rules, generate, import and export ([format specification](RCJMAZE_2027_SPEC.md)).
-- **Data and training:** synthetic datasets (Fast 2D and 3D PBR), CNN training with live curves, ONNX export.
-- **Vision studio:** node-graph pipelines (OpenCV/ONNX), export as C++20 for the CM5, and evolution of ROI pipelines (CGP + NSGA-II).
-- **Robot connection:** deploy, telemetry, camera streams and calibration over SSH and HTTP, testable without hardware via a fake CM5.
+- **Physically based camera simulation:** cubemap rendering with Cook-Torrance PBR, Poisson shadows and LED lighting, projected into a Kannala-Brandt fisheye (160°, 4:3), calibratable with real OpenCV fisheye data.
+- **Autonomous robot model:** kinematics, ToF raycasts, PID control, frontier-BFS exploration, SLAM mapping and rule-conformant victim signaling, plus run evaluation and replay.
+- **Maze tooling:** editor with validation against the 2027 rules, procedural generation, import and export ([format specification](RCJMAZE_2027_SPEC.md)).
+- **Data and training:** synthetic datasets (fast 2D and 3D PBR), CNN training with live metrics, ONNX export.
+- **Vision studio:** node-graph pipelines (OpenCV/ONNX), C++20 export for the CM5, and automated search for ROI pipelines (CGP + NSGA-II).
+- **Robot integration:** deployment, telemetry, camera streams and calibration over SSH and HTTP; the integration is testable without hardware through a fake CM5.
 
 <p align="center">
   <img alt="Maze: maze editor with rule validation" src="docs/img/maze.png" width="900">
 </p>
 
-Detailed guide: [docs/USER_GUIDE.md](docs/USER_GUIDE.md). Architecture and protocol: [docs/WEB_ARCHITECTURE.md](docs/WEB_ARCHITECTURE.md). Notes for developers and agents: [CLAUDE.md](CLAUDE.md), contributing: [CONTRIBUTING.md](CONTRIBUTING.md).
+## Documentation
+
+- [User guide](docs/USER_GUIDE.md)
+- [Architecture and protocol](docs/WEB_ARCHITECTURE.md)
+- [Maze format specification](RCJMAZE_2027_SPEC.md)
+- [Contributing](CONTRIBUTING.md) and [developer notes](CLAUDE.md)
 
 ## Quick start
 
 ```bash
 git clone https://github.com/moritzheinzle/b.arallax.git && cd b.arallax
 uv sync && npm --prefix web ci
-uv run rcj-sim                   # builds the UI if needed and opens http://127.0.0.1:8000
+uv run rcj-sim                   # starts the server, builds the UI if needed, opens http://127.0.0.1:8000
 ```
 
 ---
@@ -123,7 +138,7 @@ Never edit the generated files `web/src/api/openapi.json` and `schema.d.ts` by h
 
 ## 5. The seven sections
 
-The left navigation switches with the keys `1` to `7`, `Ctrl+K` opens the command palette, `?` the shortcut overview. The backtick key (`` ` ``) toggles drive mode: while it is on, WASD and the arrow keys steer the robot in every section (not while typing and not while a dialog is open), and a small dock shows camera and pose.
+The studio UI is organized into seven sections. The left navigation switches with the keys `1` to `7`, `Ctrl+K` opens the command palette, `?` the shortcut overview. The backtick key (`` ` ``) toggles drive mode: while it is on, WASD and the arrow keys steer the robot in every section (not while typing and not while a dialog is open), and a small dock shows camera and pose.
 
 1. **Arena** (`1`): drive the robot through the 3D maze (WASD), auto-exploration, fisheye cameras with detections, light and lens, evaluation and replay.
 2. **Maze** (`2`): draw mazes, validate them against the 2027 rules, generate, import and export.
