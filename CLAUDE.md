@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-RoboCupJunior Rescue Maze 2027 simulator + vision/ML studio for a Raspberry Pi CM5 robot with dual side-mounted 160° fisheye cameras. Python 3.13 (`uv`), ModernGL (EGL or hidden GLFW window), FastAPI + one multiplexed WebSocket, React 19 + Vite + TypeScript frontend, OpenCV, PyTorch → ONNX, C++20 export for the CM5. Docs/README are in German (except `docs/WEB_*.md`); code and commits are in English. Architecture and protocol: `docs/WEB_ARCHITECTURE.md`.
+RoboCupJunior Rescue Maze 2027 simulator + vision/ML studio for a Raspberry Pi CM5 robot with dual side-mounted 160° fisheye cameras. Python 3.13 (`uv`), ModernGL (EGL or hidden GLFW window), FastAPI + one multiplexed WebSocket, React 19 + Vite + TypeScript frontend, OpenCV, PyTorch → ONNX, C++20 export for the CM5. `README.md` and `docs/USER_GUIDE.md` are in English; other docs may still be in German (`docs/WEB_*.md` are English); code and commits are in English. Architecture and protocol: `docs/WEB_ARCHITECTURE.md`.
 
 ## Commands
 
