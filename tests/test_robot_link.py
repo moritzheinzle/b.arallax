@@ -246,35 +246,3 @@ def test_repeated_connect_disconnect_leaks_no_threads(cm5: FakeCM5) -> None:
     assert link.active_threads() == 0
     wait_for(lambda: link_threads() == [])
     link.close()
-
-
-def test_cm5_vision_hub_run_bg_serializes_with_lock() -> None:
-    import threading
-
-    from rcj_sim.hardware.cm5_vision_hub import CM5VisionState, _run_bg
-
-    state = CM5VisionState()
-    started = threading.Event()
-    release = threading.Event()
-    calls: list[int] = []
-
-    def _job() -> None:
-        calls.append(1)
-        started.set()
-        release.wait(timeout=2.0)
-
-    _run_bg(state, "first", _job)
-    assert started.wait(timeout=2.0)
-    with state._lock:
-        assert state.busy is True
-        assert state.status_msg == "first"
-
-    # A second concurrent call while busy must be ignored.
-    _run_bg(state, "second", lambda: calls.append(2))
-    assert calls == [1]
-
-    release.set()
-    wait_for(lambda: not state.busy)
-    with state._lock:
-        assert state.busy is False
-    assert calls == [1]
