@@ -5,13 +5,44 @@
   </picture>
 </p>
 
-# b.arallax — RCJ Rescue Maze 2027: 3D-Simulator, Vision-Studio & Dual-Fisheye-Plattform
+<h3 align="center">3D-Simulator, Vision-Studio und Dual-Fisheye-Plattform für das RoboCupJunior Rescue Maze 2027</h3>
 
-Eine Linux-Simulations- und Vision-Plattform für das **RoboCupJunior Rescue Maze 2027** Regelwerk. Der Simulator rendert die Dual-160°-Fisheye-Kameras eines Raspberry Pi CM5 Roboters (PBR-Beleuchtung, Materialphysik, ToF/PID-Autonavigation). Darauf aufbauend gibt es ein Studio für Labyrinthe, Datensätze, CNN-Training, Vision-Pipelines (OpenCV/ONNX, C++20-Export für den CM5) und die Roboter-Anbindung.
+<p align="center">
+  <a href="https://github.com/moritzheinzle/b.arallax/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/moritzheinzle/b.arallax/actions/workflows/ci.yml/badge.svg?branch=dev"></a>
+  <img alt="Python 3.13" src="https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white">
+  <img alt="React 19" src="https://img.shields.io/badge/react-19-61DAFB?logo=react&logoColor=black">
+  <img alt="C++20" src="https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus&logoColor=white">
+  <img alt="Plattform Linux" src="https://img.shields.io/badge/plattform-linux-10B981">
+</p>
 
-Die Bedienung läuft **im Browser**: `rcj-sim` startet einen lokalen Webserver (FastAPI + WebSocket), der 3D-Renderer (**Python + ModernGL**) läuft im selben Prozess in einem eigenen Engine-Thread, die Oberfläche (**React/Vite**) liegt unter `web/`. Die frühere ImGui-Oberfläche gibt es nicht mehr.
+<p align="center">
+  <img alt="Arena: Roboter im 3D-Labyrinth mit Fisheye-Kameras, ToF-Sensoren und Auto-Exploration" src="docs/img/arena.png" width="900">
+</p>
 
-Architektur und Protokoll: [docs/WEB_ARCHITECTURE.md](docs/WEB_ARCHITECTURE.md). Hinweise für Entwickler und Agenten: [CLAUDE.md](CLAUDE.md).
+**b.arallax** ist eine Linux-Simulations- und Vision-Plattform für das **RoboCupJunior Rescue Maze 2027** Regelwerk. Der Simulator rendert die Dual-160°-Fisheye-Kameras eines Raspberry Pi CM5 Roboters (PBR-Beleuchtung, Materialphysik, ToF/PID-Autonavigation). Darauf aufbauend gibt es ein Studio für Labyrinthe, Datensätze, CNN-Training, Vision-Pipelines (OpenCV/ONNX, C++20-Export für den CM5) und die Roboter-Anbindung. Alles läuft im Browser.
+
+## Highlights
+
+- **Realistische Kameras:** Cubemap-Rendering mit Cook-Torrance-PBR, Poisson-Schatten und LED-Beleuchtung, projiziert in ein Kannala-Brandt-Fisheye (160°, 4:3), kalibrierbar mit echten OpenCV-Fisheye-Daten.
+- **Autonomer Roboter:** Kinematik, ToF-Raycasts, PID, Frontier-BFS-Exploration, SLAM-Karte und Opfer-Signalisierung nach Regelwerk, dazu Evaluation und Replay.
+- **Labyrinth-Editor:** zeichnen, gegen die 2027-Regeln prüfen, generieren, importieren und exportieren ([Format-Spezifikation](RCJMAZE_2027_SPEC.md)).
+- **Daten und Training:** synthetische Datensätze (Fast 2D und 3D-PBR), CNN-Training mit Live-Kurven, ONNX-Export.
+- **Vision-Studio:** Node-Graph-Pipelines (OpenCV/ONNX), Export als C++20 für den CM5 und Evolution von ROI-Pipelines (CGP + NSGA-II).
+- **Roboter-Anbindung:** Deploy, Telemetrie, Kamera-Streams und Kalibrierung über SSH und HTTP, ohne Hardware per Fake-CM5 testbar.
+
+<p align="center">
+  <img alt="Maze: Labyrinth-Editor mit Regelprüfung" src="docs/img/maze.png" width="900">
+</p>
+
+Architektur und Protokoll: [docs/WEB_ARCHITECTURE.md](docs/WEB_ARCHITECTURE.md). Hinweise für Entwickler und Agenten: [CLAUDE.md](CLAUDE.md), Beitragen: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Schnellstart
+
+```bash
+git clone https://github.com/moritzheinzle/b.arallax.git && cd b.arallax
+uv sync && npm --prefix web ci
+uv run rcj-sim                   # baut bei Bedarf die Oberfläche und öffnet http://127.0.0.1:8000
+```
 
 ---
 
@@ -22,10 +53,9 @@ Voraussetzungen: Linux mit OpenGL 3.3 Core (oder EGL für den Betrieb ohne Displ
 ```bash
 uv sync                          # Python-Abhängigkeiten in .venv
 npm --prefix web ci              # Web-Abhängigkeiten
-npm --prefix web run build       # baut web/dist (wird vom Server ausgeliefert)
 ```
 
-Das Wheel enthält `web/dist`; für einen Checkout muss `web/dist` einmal gebaut werden. Fehlt es, liefert der Server nur API und WebSocket, aber keine Oberfläche, und `rcj-sim` warnt beim Start mit dem Befehl zum Bauen (`npm --prefix web run build`).
+`uv run rcj-sim` baut `web/dist` beim Start automatisch, wenn es fehlt oder veraltet ist (überspringen mit `--no-build` oder `RCJ_NO_BUILD`). Manuell geht es mit `npm --prefix web run build`. Das Wheel enthält `web/dist` bereits.
 
 ---
 
@@ -55,6 +85,7 @@ Optionen (Stand X1/#89; `uv run rcj-sim --help` zeigt die aktuelle Liste, `--no-
 | `--token TOKEN` | API-/WebSocket-Token für Bearer-/Session-Cookie-Authentifizierung (oder `RCJ_TOKEN`) |
 | `--dev` | Entwickler-Endpunkte (Demo-Jobs) aktivieren |
 | `--no-browser` | den Browser nicht automatisch öffnen |
+| `--no-build` | die automatische Prüfung und den Bau der Weboberfläche überspringen |
 
 ---
 
@@ -141,3 +172,11 @@ assets/           # Beispiel-Labyrinthe, Vision-Pipelines, Modelle, Texturen
 cm5/              # C++-Streamer für den Roboter (pipeline.hpp wird generiert)
 docs/             # Architektur, Audit, Pläne
 ```
+
+---
+
+## 9. Herkunft und verwandte Projekte
+
+b.arallax setzt die Arbeit aus [robocupJunior-viz](https://github.com/moritzheinzle/robocupJunior-viz) fort (3D-PBR-Simulator, Dual-160°-Fisheye-Rig und OpenCV-Vision-Lab).
+
+Das Repository ist derzeit privat; der Link funktioniert nur mit Zugriff.
